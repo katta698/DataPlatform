@@ -46,7 +46,7 @@ def now():
 
 
 def write(lab, name, payload):
-    out = REPO / "labs" / lab / "evidence"
+    out = REPO / "labs" / lab / "results"
     out.mkdir(parents=True, exist_ok=True)
     path = out / (name + ".json")
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
@@ -166,6 +166,38 @@ def delta_merge(args):
     })
 
 
+def sql_result(args):
+    """Capture the rows of a committed .sql file, with the SQL alongside.
+
+    For findings that are an aggregate rather than a Delta operation -- the
+    restatement comparison, for instance -- so every number in a post has a
+    collected artefact behind it rather than being read off a terminal.
+    """
+    for v in ("DATABRICKS_HOST", "DATABRICKS_TOKEN", "DATABRICKS_WAREHOUSE_ID"):
+        if not os.environ.get(v):
+            sys.exit("not set: " + v)
+    text = Path(args.sql_file).read_text(encoding="utf-8-sig")
+    stmts = [x.strip() for x in text.split(";") if x.strip()
+             and not all(l.strip().startswith("--") or not l.strip()
+                         for l in x.splitlines())]
+    if not stmts:
+        sys.exit("no statements in %s" % args.sql_file)
+    sql = stmts[-1]
+    res = dbx_statement(sql, os.environ["DATABRICKS_WAREHOUSE_ID"])
+    cols = [c["name"] for c in res["manifest"]["schema"]["columns"]]
+    rows = [dict(zip(cols, r))
+            for r in (res.get("result") or {}).get("data_array") or []]
+    return write(args.lab, args.name or Path(args.sql_file).stem, {
+        "captured": now(),
+        "platform": "databricks",
+        "kind": "sql-result",
+        "sql_file": args.sql_file,
+        "sql": sql,
+        "columns": cols,
+        "rows": rows,
+    })
+
+
 ROW_SHAPES = {
     "pruning": [
         ("Partitions scanned", lambda r: r.get("partitions_scanned")),
@@ -218,10 +250,13 @@ def render(paths):
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("kind", nargs="?", choices=["sf-pruning", "delta-merge"])
+    ap.add_argument("kind", nargs="?",
+                    choices=["sf-pruning", "delta-merge", "sql-result"])
     ap.add_argument("--lab", help="lab directory name, e.g. 02-pruning")
     ap.add_argument("--tag", help="Snowflake query_tag to look up")
     ap.add_argument("--table", help="Delta table, catalog.schema.name")
+    ap.add_argument("--sql-file",
+                    help="a .sql file; its last statement's rows become the evidence")
     ap.add_argument("--limit", type=int, default=5)
     ap.add_argument("--operation", default="MERGE",
                     help="Delta history operation to evidence")
@@ -238,6 +273,11 @@ def main():
     if not args.lab:
         ap.error("--lab is required")
 
+    if args.kind == "sql-result":
+        if not args.sql_file:
+            ap.error("sql-result needs --sql-file")
+        sql_result(args)
+        return
     if args.kind == "sf-pruning":
         if not args.tag:
             ap.error("sf-pruning needs --tag")

@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "the schema every object in the lab lives in",
+    "bronze tables, loaded from the CSV in the volume",
+    "the volume the raw files were uploaded to"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        290,
+        319
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        358,
+        389
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        315,
+        459
+      ],
+      "arrow": "right"
+    }
+  ]
+}

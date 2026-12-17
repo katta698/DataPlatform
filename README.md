@@ -10,7 +10,9 @@ write path and data layout.
 
 - `SETUP.md` — accounts, free-tier limits, and the signup routes that can bill you
 - `STANDARD.md` — the documentation standard every lab follows, and what it changes from the AWS/Azure/GCP series it derives from
-- `labs/_template/` — the three files each lab starts from
+- `labs/_template/` — the files each lab starts from
+- `labs/NN-*/docs/BRIEFING.md` — the business problem, signed off before anything is deployed
+- `labs/NN-*/docs/FIGURE_PLAN.md` — figure slots declared before capture
 - `vendor-facts.json` — every vendor claim this series makes, with a source and a TTL
 
 ## Dataset
@@ -76,7 +78,7 @@ The claims these labs make live in queryable metadata, not in a console UI:
 
 ```
 python scripts/collect_evidence.py sf-pruning --lab 02-pruning --tag lab02-prune
-python scripts/collect_evidence.py --render labs/02-pruning/evidence/*.json
+python scripts/collect_evidence.py --render labs/02-pruning/results/*.json
 ```
 
 The validation table in `BLOG.md` is built from that output. Screenshots stay
@@ -107,10 +109,33 @@ DATABRICKS_HOST    DATABRICKS_TOKEN  DATABRICKS_WAREHOUSE_ID
 
 ## State
 
-The dataset generator is tested and run. The two gates pass their own
-canaries. `collect_evidence.py` and `verify_idle.py` are written against the
-documented APIs and have **not** been run against a live account — that
-happens in lab 01, and whatever they get wrong is a lab 01 finding.
+Lab 01 (Databricks, Delta MERGE write amplification) is complete: built,
+measured, captured, annotated and written. `python scripts/check.py` is green.
 
-`vendor-facts.json` holds 18 claims, **0 verified**. `check_freshness.py`
-therefore fails by design until each has been read at its source.
+`vendor-facts.json` holds 20 claims, all verified — 8 by measurement during
+lab 01, 12 by reading the vendor documentation. Unverified facts that nothing
+cites warn rather than block; a fact cited by a published artefact blocks.
+
+`collect_evidence.py` and `verify_idle.py` have now run against a live
+workspace. Both had defects that only a live run exposed, both fixed.
+
+The Snowflake side is unstarted — the key pair was generated but never
+registered, so no Snowflake lab has run.
+
+## Lab folder shape
+
+Mirrors `AWS-Platform-Engineering-Lab/week-NN-*`:
+
+```
+labs/NN-slug/
+  docs/BRIEFING.md          business problem, declared before deploy
+  docs/FIGURE_PLAN.md       figure slots, declared before capture
+  docs/blog/screenshots/    NN-name.raw.png, NN-name.png, NN-name.marks.json
+  docs/blog/diagrams/       built by scripts/dbx_arch.py
+  results/*.json            measured evidence, with the SQL that produced it
+  sql/*.sql                 the implementation, in run order
+  BLOG.md / README.md / TESTS.md
+```
+
+The post HTML is built by `scripts/build_post.py` and published to
+`katta698.github.io/posts/`; the lab repo keeps the code and the evidence.

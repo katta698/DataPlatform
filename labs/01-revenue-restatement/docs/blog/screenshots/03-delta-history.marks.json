@@ -1,0 +1,24 @@
+{
+  "legend": [
+    "seven MERGE versions, one per nightly batch",
+    "every write is numbered, and VERSION AS OF reads any of them back"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1262,
+        470
+      ],
+      "arrow": "left"
+    },
+    {
+      "n": 2,
+      "at": [
+        556,
+        500
+      ],
+      "arrow": "right"
+    }
+  ]
+}

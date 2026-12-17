@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "the nightly change feed",
+    "the MERGE target",
+    "the daily revenue finance reads"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        300,
+        262
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        745,
+        452
+      ],
+      "arrow": "above"
+    },
+    {
+      "n": 3,
+      "at": [
+        1215,
+        382
+      ],
+      "arrow": "left"
+    }
+  ]
+}

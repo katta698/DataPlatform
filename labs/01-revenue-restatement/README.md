@@ -58,7 +58,7 @@ Collect the evidence rather than reading it off a screen:
 ```
 python ../../scripts/collect_evidence.py delta-merge --lab 01-revenue-restatement   --table workspace.lab.silver_orders_uniform --name merge-dv-on --limit 1
 python ../../scripts/collect_evidence.py delta-merge --lab 01-revenue-restatement   --table workspace.lab.silver_orders_nodv --name merge-dv-off --limit 1
-python ../../scripts/collect_evidence.py --render evidence/*.json
+python ../../scripts/collect_evidence.py --render results/*.json
 ```
 
 `--operation` defaults to `MERGE`. Pass it explicitly for anything else:

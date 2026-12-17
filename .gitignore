@@ -9,3 +9,4 @@ playwright_profile/
 *.log
 MORNING.md
 .redact
+_preview.html

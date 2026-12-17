@@ -93,7 +93,7 @@ SELECT * FROM workspace.lab.bronze_orders;
 
 ![Unity Catalog showing the lab schema with its tables and the raw volume](docs/blog/screenshots/01-catalog-lab-schema.png)
 
-*The lab schema after loading. Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.*
+*The lab schema after loading. **1** the schema every object lives in, **2** the bronze tables, **3** the volume the CSV was uploaded to. Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.*
 
 Every number below was read out of Delta's own metadata rather than transcribed from a screen:
 
@@ -106,11 +106,13 @@ WHERE operation = 'MERGE' ORDER BY version;
 
 ![Delta transaction history showing the CREATE, seven MERGE versions and the table property change](docs/blog/screenshots/03-delta-history.png)
 
-*Every write is a numbered version. This is what makes "what did we report on the day" answerable.*
+***1** seven MERGE versions, one per nightly batch. **2** every write is numbered, and `VERSION AS OF` reads any of them back. This is what makes "what did we report on the day" answerable.*
 
 ### The result
 
 ![Copy-on-write rewrote the whole file; merge-on-read wrote a bitmap and 0.8 MB](docs/blog/diagrams/02-write-modes.svg)
+
+*The same statement against two tables differing by one property. Both numbers come from `DESCRIBE HISTORY`, not from timing the query.*
 
 | Test | Expected | Actual | Status |
 |---|---|---|---|
@@ -151,7 +153,7 @@ One of those lets you close the books. The other means any historical number may
 
 ![Unity Catalog lineage derived automatically from the SQL](docs/blog/screenshots/04-lineage.png)
 
-*Lineage nobody declared. Unity Catalog built this from the statements themselves.*
+***1** the nightly change feed, **2** the MERGE target, **3** the daily revenue finance reads. Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.*
 
 ## Security and Cost
 
@@ -183,7 +185,7 @@ Free Edition's compute stops itself, and there is no bill to protect. The check 
 
 ![The bronze orders table: Delta, managed, 52 MiB across 2 files](docs/blog/screenshots/02-bronze-orders-table.png)
 
-*5,000,000 rows in two files. File count is why write amplification is so punishing at this scale.*
+*5,000,000 rows in two files. File count is why copy-on-write is so punishing **at this size** — on a table of thousands of files the direction holds but the magnitude does not transfer.*
 
 Takeaways:
 
@@ -191,7 +193,7 @@ Takeaways:
 2. **Deletion vectors are a one-line property with a 70× effect.** They are on by default for new tables on current runtimes — verify rather than assume, especially for tables created by older code.
 3. **Merge-on-read defers cost, it does not remove it.** Something compacts it later. On Databricks that something runs on its own.
 4. **Where corrections land decides whether you can close the books.** Identical volume, identical write cost, 99.9% versus 4.2% of history destabilised.
-5. **A successful run proves nothing.** The merges "succeeded" the first time too — into a table that rejected all fourteen statements.
+5. **A zero exit code is not a result.** The first merge run reported success because the exit code I read belonged to the command after it; all fourteen statements had in fact failed. Read what the job did, not what the shell returned.
 
 **Lab code, SQL and evidence:** every figure here is reproducible from the SQL in the repository, and the collected metrics are committed as JSON alongside the statements that produced them.
 

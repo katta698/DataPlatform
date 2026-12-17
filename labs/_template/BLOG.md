@@ -48,7 +48,7 @@ action, how it was validated. Concise copyable snippets only.
 ## Validation and Evidence
 
 Separate *created* from *works*. Real measurements only, rendered from
-`evidence/`.
+`results/`.
 
 | Test | Expected | Actual | Status |
 |---|---|---|---|

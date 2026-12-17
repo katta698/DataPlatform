@@ -1,0 +1,33 @@
+{
+  "captured": "2026-12-17T22:56:33Z",
+  "platform": "databricks",
+  "kind": "sql-result",
+  "sql_file": "labs/01-revenue-restatement/sql/60_restatement.sql",
+  "sql": "-- The trailing day of the generated history is partial AND collects the\n-- late-arriving inserts, so it moves by orders of magnitude for reasons that\n-- are an artefact of the data generator, not of Delta. Excluded throughout.\n--\n-- Note: the Statement Execution API runs each statement in its own session,\n-- so a TEMP VIEW does not survive to the next one. Inline the subquery.\nSELECT c.spread,\n       COUNT(*) AS closed_days,\n       SUM(CASE WHEN ABS(c.revenue - b.revenue) > 0.005 THEN 1 ELSE 0 END) AS days_restated,\n       ROUND(100.0 * SUM(CASE WHEN ABS(c.revenue - b.revenue) > 0.005 THEN 1 ELSE 0 END)\n             / COUNT(*), 1) AS pct_restated,\n       ROUND(SUM(c.revenue - b.revenue), 2) AS net_change,\n       ROUND(MAX(ABS(c.revenue - b.revenue)), 2) AS largest_day_move\nFROM workspace.lab.gold_daily_revenue_baseline b\nJOIN workspace.lab.gold_daily_revenue_current  c USING (order_date)\nWHERE b.order_date < (SELECT MAX(order_date)\n                      FROM workspace.lab.gold_daily_revenue_baseline)\nGROUP BY c.spread ORDER BY c.spread",
+  "columns": [
+    "spread",
+    "closed_days",
+    "days_restated",
+    "pct_restated",
+    "net_change",
+    "largest_day_move"
+  ],
+  "rows": [
+    {
+      "spread": "recent",
+      "closed_days": "731",
+      "days_restated": "31",
+      "pct_restated": "4.2",
+      "net_change": "-2715400.82",
+      "largest_day_move": "580787.09"
+    },
+    {
+      "spread": "uniform",
+      "closed_days": "731",
+      "days_restated": "730",
+      "pct_restated": "99.9",
+      "net_change": "3229390.65",
+      "largest_day_move": "169233.68"
+    }
+  ]
+}

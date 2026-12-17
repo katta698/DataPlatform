@@ -1,0 +1,3473 @@
+/* ──────────────────────────────────────────────────
+   Blog — jayanthkatta.com/blog
+   Design: dark nav + hero, clean cards, gold accents
+   (matches the portfolio's gold/charcoal theme)
+   ────────────────────────────────────────────────── */
+
+@import url('/blog/assets/fonts.css');
+
+:root {
+  /* Outlined star, used as a mask so it inherits the button's colour. Stroked
+     rather than filled -- the mask takes the rendered alpha, so only the
+     outline shows through. */
+  --fb-star: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.9' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpolygon points='12 2.8 14.95 9.05 21.6 9.95 16.75 14.5 17.95 21.2 12 18 6.05 21.2 7.25 14.5 2.4 9.95 9.05 9.05'/%3E%3C/svg%3E");
+  --ink:       #1D2322;
+  /* Header and footer are the same colour as each other AND as the page. They
+     were a permanently dark band in both themes -- deliberate once, but it left
+     a black strip under a bone page and a differently-dark strip under a warm
+     one. --band follows --surface so the page reads as one sheet.
+     var(--ink) could not be retuned for this: it is also a TEXT colour in three
+     other rules. */
+  --ink-80:    #1D2322;
+  --ink-60:    #2E3635;
+  --orange:    #C4A484;
+  --orange-dim:#B09173;
+  --orange-bg: rgba(196,164,132,0.08);
+  --text:      #2C2A29;
+  --text-muted:#7E8584;
+  /* Matte surfaces. #ffffff was the one glossy thing in an otherwise warm,
+     muted palette -- cards read as lit tiles on a linen ground. Bone instead,
+     with a warmed border so the edge belongs to the same material, and wider
+     weaker shadows because a matte surface diffuses light rather than casting
+     a tight edge. */
+  --border:    #CFCFCE;
+  /* The unread marker in the Architecture Series progress widget, and NOT
+     --border. Those 25 squares were drawn with the hairline token, which
+     measures 1.27:1 against the card here and 1.19:1 in dark -- correct for a
+     1px rule between two sections, invisible for 25 discrete objects that are
+     the entire content of the widget. WCAG 1.4.11 asks 3:1 for a UI component
+     that carries meaning, and "which posts have I read" is the meaning.
+     Chosen against all seven daily card colours, not just today's: worst case
+     3.27:1 here, 3.38:1 in dark. A read marker stays filled with the cloud
+     accent, so read-vs-unread is still legible at a glance. */
+  --marker:    #767F85;
+  --surface:   #F5F5F5;
+  --card-bg:   #E7E7E7;
+  --radius:    10px;
+  --radius-lg: 16px;
+  --shadow-sm: 0 2px 8px rgba(120,85,55,.07);
+  --shadow-md: 0 9px 30px rgba(120,85,55,.11);
+  --shadow-lg: 0 14px 44px rgba(120,85,55,.13);
+  --font:      'DM Sans', system-ui, sans-serif;
+  --serif:     'Playfair Display', Georgia, serif;
+  --mono:      'DM Mono', 'Cascadia Code', monospace;
+  --nav-h:     64px;
+
+  /* nav tokens — light mode default */
+  /* Derived, not fixed. The nav used to hardcode the ground colour, so it
+     stopped matching the moment the palette rotated -- a cool slab sitting on
+     a warm page. color-mix keeps it on whatever today's palette is.
+   *
+   * Mixed from --surface (the GROUND), not --card-bg, so the header and the
+   * footer are the same colour. The footer paints `transparent` and therefore
+   * shows the ground; deriving the nav from the card put a visibly different
+   * slab at the top of every page from the one at the bottom. The nav cannot
+   * simply be transparent too -- it is sticky over scrolling content and
+   * backdrop-blurs what passes under it -- so it takes the ground at 92%, which
+   * is the same colour with something behind it to blur.
+   *
+   * The light value is NOT here. See the body-level rule below: a var() inside a
+   * custom property resolves against the element the DECLARATION sits on, and
+   * the palette sets --surface on `body`, so a --nav-bg declared on :root
+   * substitutes :root's default --surface and can never follow the day. Dark
+   * mode escaped it only because `body.dark` already declares --nav-bg on body.
+   * Measured: with it on :root, thu's ground was #FAF2F2 and the nav #F5F5F5. */
+  /* Opaque, like every other page.
+     The bar was 92% here and 94% on the status page, against solid on the
+     portfolio, Intelligence and What's New -- so moving between tabs changed
+     how see-through the header was. Survivable while only two pages had
+     anything behind it; now every page has a hero video, and a part-
+     transparent bar lets the clip show through on some tabs and not others.
+     var(--surface) keeps it on the daily palette, which is what the
+     color-mix was for; only the transparency is gone. */
+  --nav-bg:        var(--surface);          /* solid: see the note above */
+  --nav-text:      #1C2120;
+  --nav-text-dim:  rgba(28,33,32,.72);
+  --nav-icon-bg:   rgba(0,0,0,.05);
+  --nav-icon-border: rgba(0,0,0,.14);
+  --nav-border:    var(--border);   /* #CFCFCE, as Intelligence */
+}
+
+/* ── DARK MODE ───────────────────────────────────── */
+body.dark {
+  /* Wabi-sabi dark: neutral, never brown.
+     ---------------------------------------
+     Two earlier attempts were too warm. The first pushed every ground to R-B
+     +4..+8, which produced a uniformly brown page -- a leather-and-whisky look,
+     not wabi-sabi. The second kept a warm end, and the earth and clay nights
+     still read as brown.
+
+     This one does not go warm at all: R-B spans -7 to +1, so the week varies by
+     DEPTH and a faint cool cast rather than by warmth. Smoke and chalk are true
+     greys. Wabi-sabi is ash and stone, not timber. */
+  --text:      #EDEBE6;
+  --text-muted:#9C9A94;
+  /* Matte in dark works the other way round: the card is *lifted* toward the
+     ground rather than dropped, so it stops reading as a lit panel floating on
+     black. Smaller card-to-ground gap, same intent as bone-on-linen. */
+  --border:    #2F3131;
+  --marker:    #70777B;   /* see the light value: 3.38:1 worst case on the dark cards */
+  --surface:   #181818;
+  --card-bg:   #202020;
+  --orange-bg: rgba(196,164,132,0.1);
+  --shadow-sm: 0 2px 8px rgba(0,0,0,.26);
+  --shadow-md: 0 9px 30px rgba(0,0,0,.34);
+  --shadow-lg: 0 14px 44px rgba(0,0,0,.42);
+}
+
+/* ── WEEKLY PALETTE ROTATION ──────────────────────────────────────────────
+   Seven boho neutrals, one per weekday, repeating each week. blog.js sets
+   [data-palette] on <html>; everything else is here.
+
+   Two rules govern the set:
+
+   1. LIGHT ONLY. Every block is guarded by body:not(.dark). The dark palette
+      sits closer to its contrast floor and there is no room to move it seven
+      ways, so dark renders identically every day. Removing that guard is how
+      this breaks dark mode.
+
+   2. ACCENTS NEVER MOVE. --cloud-accent and friends are absent from every
+      block below. Hue means "which cloud" on this site, so a palette that
+      shifted them would break the one thing colour is load-bearing for.
+
+   Chosen by enumerating ground x card x ink x muted and keeping only the 96
+   that pass every contrast check -- body text, muted text, all three cloud tag
+   pills measured on the tint composited over the card, and card-vs-ground
+   separation -- then taking seven by greedy max-spread so consecutive days
+   actually differ. Every --text-muted here is darker than the old #7E8584,
+   which measured 3.52 against bone and sat under the 4.5 AA floor.
+
+   --text-muted is #635E56 on every day, not a per-palette value. It has to
+   clear AA on the GROUND as well as the card, and the ground is the darker
+   of the two -- a first pass tuned it against the card only and four of the
+   seven days came out between 3.85 and 4.32 on the ground. #635E56 is 5.03
+   at worst across both surfaces, where the lightest passing value sat at
+   4.53 and left no margin.
+
+   VARIATION IS BY HUE, NOT BY WARMTH. This is the correction to a version that
+   did not work. The week originally moved along one axis, warmth, spanning R-B
+   +7 to +19 -- which read as brown. Neutralising it to -3..+2 removed the brown
+   by removing the only axis the rotation varied on: consecutive days then
+   differed by 0.6 to 2.1 deltaE, and the widest gap in the entire week was 2.1
+   on the ground. Below about 1.0 is invisible and 2-3 is the threshold side by
+   side, so a day apart it was one colour. Contrast checks could not see that;
+   they answer "is the text readable", not "did anything change".
+
+   So each day now sits at a different hue at near-constant lightness and low
+   chroma (2.6-3.6 in Lab). Minimum consecutive difference is 4.7 deltaE light,
+   4.0 dark. Nothing sits in the 35-70 degree sector -- that is where raw brown
+   lives, and the AWS tan accent already owns it. Clay and bone still carry a
+   little warmth, capped at +8, because a week with none in it stops reading
+   wabi-sabi and starts reading clinical; the cards that read brown were +16
+   to +19.
+
+   The day order was solved, not chosen: all 720 arrangements were enumerated
+   and the one maximising the smallest consecutive gap won. An earlier ordering
+   put bone next to moss grey, both in the yellow-green sector, and they
+   collided at 1.9 deltaE. */
+html[data-palette="mon"] body:not(.dark) { --surface:#EFF7FB; --card-bg:#E0E9ED; --border:#CFCFCE; --text-muted:#635E56; }  /* stone blue  -12 */
+html[data-palette="tue"] body:not(.dark) { --surface:#F7F4EF; --card-bg:#E9E6E0; --border:#CFCFCE; --text-muted:#635E56; }  /* bone         +8 */
+html[data-palette="wed"] body:not(.dark) { --surface:#EFF8F7; --card-bg:#DFEAE9; --border:#CFCFCE; --text-muted:#635E56; }  /* teal stone   -8 */
+html[data-palette="thu"] body:not(.dark) { --surface:#FAF2F2; --card-bg:#EDE4E3; --border:#CFCFCE; --text-muted:#635E56; }  /* clay         +8 */
+html[data-palette="fri"] body:not(.dark) { --surface:#F2F8F3; --card-bg:#E3EAE4; --border:#CFCFCE; --text-muted:#635E56; }  /* sage         -1 */
+html[data-palette="sat"] body:not(.dark) { --surface:#F4F4FA; --card-bg:#E6E6ED; --border:#CFCFCE; --text-muted:#635E56; }  /* ash violet   -6 */
+html[data-palette="sun"] body:not(.dark) { --surface:#F5F7F2; --card-bg:#E7E9E3; --border:#CFCFCE; --text-muted:#635E56; }  /* moss grey    +3 */
+
+/* Declared HERE, on body, and not in :root -- this is the whole point.
+   var() inside a custom property resolves against the element the declaration
+   sits on. The seven rules above set --surface on `body`, so a --nav-bg declared
+   in :root substitutes :root's default --surface (#F5F5F5) and stays there all
+   week. Dark mode never showed the bug because body.dark declares --nav-bg on
+   body already. Verified after moving it: nav fill equals the ground on all
+   seven days in both themes. */
+/* Removed, not edited. The block above declares --nav-bg: var(--surface) and
+   its comment says "only the transparency is gone" -- this line, further down
+   the file, put it straight back, so the bar was 92% opaque in light mode
+   while the other four pages were solid. Measured against Intelligence at
+   1440px: color(srgb .968627 .956863 .937255 / 0.92) here, rgb(247,244,239)
+   there. That is the difference you can see between the tabs.
+   var(--surface) still tracks the daily palette; only the alpha is gone.
+
+   The declaration has to stay HERE, on body, for the reason given above --
+   deleting the line outright made the bar #F5F5F5, :root's default --surface,
+   because the seven palette rules set --surface on body and a --nav-bg
+   declared in :root resolves against :root. That is the bug this comment
+   describes, reintroduced by removing the line instead of the alpha. */
+body:not(.dark) { --nav-bg: var(--surface); }
+/* The readable accent ink, declared here for the same reason the line above
+   is: this page says "light" by NOT having body.dark, so the body.light rule
+   in site-footer.css cannot reach it. Same value, same purpose -- see the
+   note beside that rule. */
+body:not(.dark) { --acc-ink: #6E5236; }
+/* And the rules themselves, because site-footer.css scopes them to body.light
+   and this page never carries that class. Only the selectors that exist here.
+   See the long note beside that block for why this is light-only and why the
+   elements sitting ON the accent are not in it. */
+/* The Blog intro now sits directly on the light page surface. */
+body:not(.dark) .hero-typer { opacity: 1; }
+body:not(.dark) .hero :is(.hero-eyebrow, .hero-stat-n, .hero-typer),
+body:not(.dark) .wn-ticker-label,
+body:not(.dark) .sidebar-title span,
+body:not(.dark) .post-date,
+body:not(.dark) .post-tag,
+body:not(.dark) .ck-sheet a.is-here .ck-label { color: var(--acc-ink, #6E5236); }
+
+/* ── RUST: iron oxide, for chrome only ────────────────────────────────────
+   Wabi-sabi's palette has colours the site does not: rust, persimmon, tea,
+   undyed hemp. Rust is the one worth having -- iron oxide on aged metal, the
+   patina in every one of those rooms.
+
+   It is CHROME ONLY, and that restriction is the whole point. On this site hue
+   means "which cloud": tan is AWS, indigo is Azure, sage is GCP. Anything
+   coloured on a post card is read as a fourth cloud. So rust goes where colour
+   carries no meaning -- the rule between sections, the blockquote edge -- and
+   never on a card, a pill or a badge.
+
+   Two values because one will not do: #8B5E4C reads as rust on linen and as
+   dried blood on charcoal, so dark gets a lifted, less saturated version. */
+:root      { --rust: #B85D46; --rust-bg: rgba(184,93,70,.07); }
+body.dark  { --rust: #CE7A62; --rust-bg: rgba(206,122,98,.11); }
+
+/* ── AND THE DARK HALF: SEVEN WABI-SABI NIGHTS ────────────────────────────
+   Seven, matching the light half, so every weekday has its own on both sides of
+   the toggle. The hue for each day is the SAME hue as its light counterpart --
+   Monday is stone blue in both, Thursday is clay in both -- so crossing the
+   toggle changes the lightness and not the day.
+
+   Same construction as the light half: one hue per day at low chroma, near
+   constant lightness (Lab L* 11 ground, 14.4 card). Minimum consecutive
+   difference is 4.0 deltaE, against 1.7 in the version this replaces.
+
+   Dark has less room than light, so it gets the smaller spread of the two, and
+   the muted token stays at #9C9A94 for every day -- worst measured 5.47:1 on
+   the card, against the 4.5 AA floor.
+
+   Two claims that used to sit here were wrong and are worth naming: this block
+   said "six", and it said "every ground here has R-B >= +8, so none of them can
+   drift back toward the green-black this replaced". There were seven, and by
+   then they ran -7 to +1 -- the comment survived the edit that falsified it. */
+html[data-palette="mon"] body.dark { --surface:#191E20; --card-bg:#1F2528; }  /* stone blue  -7 */
+html[data-palette="tue"] body.dark { --surface:#1F1D1B; --card-bg:#262421; }  /* bone        +4 */
+html[data-palette="wed"] body.dark { --surface:#191F1E; --card-bg:#1F2625; }  /* teal stone  -5 */
+html[data-palette="thu"] body.dark { --surface:#211C1C; --card-bg:#292323; }  /* clay        +5 */
+html[data-palette="fri"] body.dark { --surface:#1B1E1B; --card-bg:#212622; }  /* sage         0 */
+html[data-palette="sat"] body.dark { --surface:#1D1D21; --card-bg:#242429; }  /* ash violet  -4 */
+html[data-palette="sun"] body.dark { --surface:#1D1E1B; --card-bg:#232521; }  /* moss grey   +2 */
+
+body.dark {
+  /* Same reason as light, and the same --surface rather than --card-bg so the
+     header matches the footer. This was rgba(29,35,34), the old green-black,
+     which read as a cool bar above a warm page on the earth and clay days. */
+  --nav-bg:        var(--surface);          /* solid: see the note above */
+  --nav-text:      #fff;
+  --nav-text-dim:  rgba(255,255,255,.72);
+  --nav-icon-bg:   rgba(255,255,255,.08);
+  --nav-icon-border: rgba(255,255,255,.15);
+  --nav-border:    var(--border);   /* #2F3131, as Intelligence */
+}
+body.dark { background: var(--surface); }
+body.dark .post-card { background: var(--card-bg); border-color: var(--border); }
+body.dark .sidebar-card { background: var(--card-bg); border-color: var(--border); }
+body.dark .filters { background: var(--card-bg); border-color: var(--border); }
+body.dark .filter-pill { border-color: var(--border); color: var(--text-muted); }
+body.dark .filter-pill:hover { border-color: var(--orange); color: var(--orange); }
+body.dark .filter-pill.active { color: #1D2322; }
+body.dark #blog-search { background: var(--surface) !important; border-color: var(--border) !important; color: var(--text) !important; }
+body.dark .results-count { background: var(--surface); border-color: var(--border); }
+body.dark .post-nav-link { background: var(--card-bg); border-color: var(--border); }
+body.dark .post-body { color: var(--text); }
+body.dark .post-body h1, body.dark .post-body h2,
+body.dark .post-body h3, body.dark .post-body h4 { color: var(--text); }
+body.dark .post-body a { color: var(--orange); }
+body.dark .post-body :not(pre) > code { color: var(--orange); }
+body.dark #jk-post { background: transparent !important; color: var(--text) !important; }
+body.dark #jk-post h1, body.dark #jk-post h2, body.dark #jk-post h3,
+body.dark #jk-post p, body.dark #jk-post li { color: var(--text) !important; }
+body.dark #jk-post a { color: var(--orange) !important; }
+body.dark .post-body .card,
+body.dark .post-body .callout,
+body.dark .post-body .callout.amber,
+body.dark .post-body .callout.green,
+body.dark .post-body .challenge-card,
+body.dark .post-body .container,
+body.dark .post-body .tip-box,
+body.dark .post-body .warning-box,
+body.dark .post-body [class*="callout"],
+body.dark .post-body [class*="box"] { background: var(--card-bg) !important; border-color: var(--border) !important; color: var(--text) !important; }
+body.dark .post-body .card *,
+body.dark .post-body .callout *,
+body.dark .post-body [class*="callout"] *,
+body.dark .post-body .challenge-card *,
+body.dark .post-body .container * { color: var(--text) !important; background: transparent !important; }
+body.dark .post-body :not(pre) > code { background: var(--card-bg); border-color: var(--border); color: var(--orange); }
+body.dark .post-body blockquote { background: rgba(196,164,132,0.08); color: #A3ABA9; }
+body.dark .post-body table th { background: #161A1A; }
+body.dark .post-body table td, body.dark .post-body table th { border-color: var(--border); }
+body.dark .post-body tr:hover td { background: #161A1A; }
+body.dark .post-header h1 { color: var(--text); }
+body.dark .post-divider { border-color: var(--border); }
+body.dark .post-tags { border-color: var(--border); }
+body.dark .comments-section { border-color: var(--border); }
+body.dark .comments-section h3 { color: var(--text); }
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+/* Smooth scrolling, but not while the page is loading.
+   Reported from an iPhone: opening or refreshing the blog scrolls fast and
+   then slows to a stop. It is this rule meeting the browser's own scroll
+   restoration -- a restore is a programmatic scroll, and `smooth` makes the
+   browser ANIMATE it. Measured in WebKit from 2600px: 2600 -> 1095 -> 135 -> 0
+   over three frames. Chromium jumps straight to 0, which is why it never
+   showed on the laptop.
+   The class is added after load by site-footer.js, so a restore lands
+   instantly and an anchor link clicked afterwards still glides. */
+/* No scroll-behavior on the document, at all.
+   It was gated behind a class added two frames after init, which was
+   still wrong: Safari on iOS restores the scroll position AFTER layout
+   settles, which is well past two frames -- so smooth was back on by the
+   time the restore happened and the browser animated its way back, which
+   is the whole complaint. A timer cannot win that race.
+   Smooth now belongs to the gestures that ask for it: site-footer.js
+   passes behavior:'smooth' for back-to-top and for in-page anchors. A
+   restore is neither, so it lands instantly, whenever it happens. */
+
+body {
+  font-family: var(--font);
+  background: var(--surface);
+  color: var(--text);
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+a { color: inherit; text-decoration: none; }
+img { max-width: 100%; height: auto; }
+
+/* ── NAV ─────────────────────────────────────────── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--nav-h);
+  background: var(--nav-bg);
+  border-bottom: 1px solid var(--nav-border);
+  /* No backdrop-filter. It does nothing behind an opaque fill, and
+     Intelligence and What's New do not have one. */
+  display: flex;
+  align-items: center;
+  padding: 0 3rem;
+  gap: 1.5rem;
+  transition: background .3s, border-color .3s;
+}
+
+.nav-logo {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  font-size: 1rem;
+  /* 400 and normal, as Intelligence. Neither is visible: the wordmark is a
+     child <span class="brand-name"> in Playfair Display 16px/600, identical
+     on all five and 96.64px wide on all five. These are on the container and
+     style no text. Matched anyway so the numbers agree. */
+  font-weight: 400;
+  color: var(--nav-text);
+  letter-spacing: normal;
+}
+.nav-logo .brand-mark {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: contain;
+  display: block;
+  flex: 0 0 30px;
+  padding: 1px;
+  /* The same declaration the other four pages use. This was a hardcoded cream
+     which stayed cream in both themes, so the blog's mark carried a pale halo
+     the rest did not -- small, but the marks sit in the same place on every
+     page and a reader moving between them sees the difference. */
+  background: var(--surface, var(--card, transparent));
+}
+
+.nav-spacer { flex: 1; }
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 1.4rem;
+  list-style: none;
+}
+.nav-links a {
+  color: var(--nav-text-dim);
+  font-size: .875rem;
+  font-weight: 500;
+  transition: color .15s;
+}
+.nav-links a:hover, .nav-links a.active { color: var(--orange); }
+/* Weight and a rule as well as colour, matching the Intelligence pages. The
+   blog had colour alone, which is invisible to a reader who cannot separate
+   the orange from the grey beside it. */
+.nav-links a.active { font-weight: 600; }
+.nav-links a.active::after { content: ""; display: block; height: 2px;
+  margin-top: 3px; border-radius: 2px; background: currentColor; opacity: .85; }
+
+.nav-icon-btn {
+  background: var(--nav-icon-bg);
+  border: 1px solid var(--nav-icon-border);
+  border-radius: 8px;
+  color: var(--nav-text-dim);
+  width: 34px; height: 34px;
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  transition: background .15s, color .15s, border-color .15s;
+  flex-shrink: 0;
+}
+.nav-icon-btn:hover {
+  background: rgba(196,164,132,.12);
+  border-color: rgba(196,164,132,.4);
+  color: var(--orange);
+}
+/* Symbol only. The box and the word were carrying no information the glyph did
+   not: a moon means "switch to dark" to anyone who has used a website. Dropping
+   both leaves the nav with one visual weight for its controls instead of a
+   bordered pill sitting beside two bordered circles.
+   Sized for a thumb -- 32px square, matching .audio-toggle and .pal-nav-btn --
+   even though nothing is drawn around it. */
+.theme-toggle {
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  padding: 0;
+  width: 32px; height: 32px;
+  cursor: pointer;
+  font-size: 1rem;
+  line-height: 1;
+  color: var(--nav-text-dim);
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.15s, transform 0.15s;
+  font-family: inherit;
+  flex-shrink: 0;
+  opacity: .85;
+}
+.theme-toggle:hover { opacity: 1; transform: scale(1.1); }
+/* The word goes on every surface, nav and mobile menu alike. It was kept in the
+   menu for a while on the argument that a vertical list of worded rows needs a
+   word -- but the result was that the same control said "Dark" on a phone and
+   nothing on a desktop, which is a worse inconsistency than a quiet glyph.
+   Both labels stay in the DOM so screen readers still get them. */
+#theme-label-text, #theme-label-text-m { position: absolute; width: 1px;
+  height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+/* A half-circle, not a moon. Colour emoji are painted by the font and ignore
+   `color`, so the old 🌙/☀️ pair stayed yellow-orange in every palette -- the
+   most saturated thing in the nav, in the one hue the site otherwise reserves
+   for the accent. These inherit --nav-text-dim like the links beside them, and
+   ◐/◑ says light-and-dark more directly than a moon does.
+   Sized up because a text glyph at 1rem reads smaller than an emoji at 1rem. */
+#theme-icon-moon, #theme-icon-moon-m { font-size: 1.25rem; line-height: 1; }
+/* Bare glyph, like the theme toggle beside it. These three controls are one
+   row and have to read as one set: dropping the ring from the theme toggle
+   alone just moved the odd-one-out from it to its two neighbours. The hit area
+   stays 32x32 -- only the ring goes. */
+.audio-toggle {
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  width: 32px; height: 32px;
+  cursor: pointer; font-size: 0.95rem;
+  display: flex; align-items: center; justify-content: center;
+  transition: opacity 0.15s, transform 0.15s; flex-shrink: 0;
+  opacity: .85;
+}
+.audio-toggle:hover { opacity: 1; transform: scale(1.1); }
+
+/* ── HERO ────────────────────────────────────────── */
+.hero {
+  background: #1D2322;
+  color: #fff;
+  /* 1.25rem not 3.5: this hero carries an 11.52px eyebrow the other tabs
+     do not, which pushed its heading 26px below Intelligence's. And it is
+     a fixed 414px flex box with its content centred, so padding-top moves
+     the heading at HALF strength -- a 16px cut shifted it 8px. The value
+     is therefore derived from measurement twice over and will drift the
+     moment either the eyebrow or min-height changes.
+     check_shell_consistency holds it. */
+  /* 3.85rem puts this heading on the same line as the three Intelligence
+     tabs, 189px from the top of the viewport. It is a plain measurement now
+     rather than a derived one: with justify-content:flex-start below, padding
+     moves the heading at FULL strength and the window height does not enter
+     into it. The old 1.25rem was half-strength and only correct on a
+     900-tall window. check_shell_consistency holds all four to 2px. */
+  padding: 3.85rem 2rem 3rem;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  /* The hero had no height of its own -- it was sized entirely by the padding
+     around its text, so the video was only ever given as much room as the copy
+     happened to need, and the clip was cropped to a letterbox. Clamped rather
+     than a bare vh so it cannot collapse on a short window or swallow the
+     screen on a tall one, and the content still sets the height when it needs
+     more than the minimum. */
+  min-height: clamp(320px, 46vh, 480px);
+  display: flex;
+  flex-direction: column;
+  /* flex-start, not center. Centring inside a min-height that is 46vh means
+     the heading's position is a function of the WINDOW HEIGHT: measured on
+     the live site, this h1 sat at 148px on a 650-tall window, 189 at 900,
+     and 222 at 1200 -- while the three Intelligence tabs stayed at 189 at
+     every height. Moving between Blog and Intelligence therefore jumped by
+     30-40px on any window that was not ~900 tall, which is the one size
+     where they happen to agree and the one I first measured at.
+     The note above already predicted this: "will drift the moment either the
+     eyebrow or min-height changes", and min-height is viewport-relative, so
+     it drifts with the window rather than with an edit. With flex-start the
+     padding is the only thing that decides it, at full strength. */
+  justify-content: flex-start;
+}
+.hero-video {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0; pointer-events: none;
+}
+.hero-overlay {
+  position: absolute; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(29,35,34,0.45) 0%, rgba(29,35,34,0.88) 100%);
+}
+body:not(.dark) .hero-overlay {
+  background: linear-gradient(180deg, rgba(29,35,34,0.35) 0%, rgba(29,35,34,0.75) 100%);
+}
+.hero > *:not(.hero-video):not(.hero-overlay) { position: relative; z-index: 2; }
+.hero::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  height: 1px;
+  background: linear-gradient(90deg, transparent, var(--orange), transparent);
+  opacity: .5;
+}
+.hero-eyebrow {
+  display: inline-block;
+  font-size: .72rem;
+  font-weight: 600;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--orange);
+  margin-bottom: .75rem;
+}
+.hero h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.75rem, 5vw, 2.75rem);
+  font-weight: 700;
+  letter-spacing: -.02em;
+  margin-bottom: .6rem;
+  line-height: 1.2;
+}
+.hero-sub {
+  color: rgba(255,255,255,.58);
+  font-size: .95rem;
+  max-width: 480px;
+  margin: 0 auto 1.75rem;
+}
+.hero-stats {
+  display: flex;
+  justify-content: center;
+  gap: 2rem;
+  flex-wrap: wrap;
+}
+.hero-stat { text-align: center; }
+.hero-stat-n {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--orange);
+  line-height: 1;
+}
+.hero-stat-l {
+  display: block;
+  font-size: .7rem;
+  font-weight: 500;
+  color: rgba(255,255,255,.45);
+  text-transform: uppercase;
+  letter-spacing: .07em;
+  margin-top: .25rem;
+}
+.hero-typer {
+  /* Hidden until it has something to say -- see the note in blog.js.
+     In CSS as well as JS because blog.js sits at the end of a 610KB
+     document and runs seconds after first paint on a phone: until then the
+     line was a bare "$ |" prompt sitting in the hero with nothing in it.
+     visibility, not display, so the line still occupies its space and
+     nothing moves when it appears. */
+  visibility: hidden;
+  margin-top: 1.5rem;
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: .82rem;
+  color: var(--orange);
+  opacity: .85;
+}
+/* The cursor moves by transform, and the line reserves its full width.
+   Measured on a phone viewport: typing one character at a time logged about
+   60 layout shifts per load, because the text box grew and the cursor beside
+   it moved, each character counting as its own shift. Reserving the widest
+   line stops the box growing; moving the cursor with a transform keeps it
+   against the text without the browser doing layout for it. 60 shifts -> 0,
+   with the animation unchanged to look at.
+   39ch is the longest line in blog.js. Keep the two in step. */
+#hero-typer-text {
+  display: inline-block;
+  min-width: 39ch;
+  position: relative;
+}
+.hero-typer-cursor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  will-change: transform;
+  animation: hero-typer-blink 1s step-end infinite;
+}
+/* No narrow-width escape hatch. The first version dropped the reserved
+   width below 420px out of caution about overflow, which defeated the
+   whole fix at the only width anyone complained about: 61 shifts at
+   390px against 0 at 430px. The reserved box is 307px and the phone
+   viewport is 390px, so it fits. */
+@keyframes hero-typer-blink { 50% { opacity: 0; } }
+
+/* ── POST PAGE SEARCH BAR ───────────────────────── */
+.post-search-bar {
+  display: none;
+  position: relative;
+}
+.post-search-bar.open { display: block; }
+.post-search-bar::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg,
+    rgba(82,196,193,0.22) 0%,
+    rgba(130,100,255,0.22) 50%,
+    rgba(82,196,193,0.12) 100%);
+  pointer-events: none;
+}
+#post-search-input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  font-family: var(--font);
+  color: var(--text);
+  outline: none;
+}
+#post-search-input::placeholder { color: var(--text-muted); }
+
+/* ── SEARCH BAR (below nav, toggled by icon) ────── */
+.search-bar-wrap {
+  display: none;
+  position: relative;
+}
+.search-bar-wrap.open { display: block; }
+.search-bar-wrap::before {
+  content: '';
+  position: absolute; inset: 0;
+  background: linear-gradient(90deg,
+    rgba(82,196,193,0.22) 0%,
+    rgba(130,100,255,0.22) 50%,
+    rgba(82,196,193,0.12) 100%);
+  pointer-events: none;
+}
+.search-bar-inner {
+  position: relative;
+  padding: .9rem 2rem;
+  background: var(--surface);
+  border-bottom: 1px solid rgba(130,100,255,0.25);
+  display: flex; align-items: center; gap: .75rem;
+  box-shadow: 0 4px 24px rgba(82,196,193,0.10), 0 2px 12px rgba(130,100,255,0.10);
+}
+.search-bar-inner svg { flex-shrink: 0; opacity: .45; color: var(--text-muted); }
+.search-bar-wrap input {
+  flex: 1;
+  background: transparent;
+  border: none;
+  font-size: 1rem;
+  font-family: var(--font);
+  color: var(--text);
+  outline: none;
+}
+.search-bar-wrap input::placeholder { color: var(--text-muted); }
+
+/* ── FILTER BAR ─────────────────────────────────── */
+
+/* The nav is translucent with a 12px backdrop blur, and the filter stack sits
+   directly beneath it. Without layer promotion the browser repaints both every
+   frame while scrolling and re-samples everything behind the nav to re-blur it
+   — which is what makes them look like they lag or clip mid-scroll, worst on
+   mobile where momentum keeps firing frames after the finger lifts.
+   Safe here: nothing position:fixed lives inside either, so the containing
+   block a transform creates captures nothing.
+   NOTE: keep this rule separate from .filter-stack below — merging them hands
+   the nav that rule's top and z-index and drops it behind the content. */
+.nav {
+  will-change: transform;
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+/* The stack keeps the promotion and loses the hint.
+   Reported as the blog, alone, flashing mid-scroll on a phone: content
+   vanishing for a moment and coming back. Measured against the pages that
+   do not do it, the blog is the only one carrying TWO sticky promoted
+   layers -- this and the nav -- over an 11,600px document with 5,053
+   elements. The portfolio is the same height, has no sticky layer, and
+   does not flash.
+   translateZ(0) still promotes it, so the nav's blur does not re-sample
+   this every frame, which is what the rule above exists for. What goes is
+   `will-change: transform`: a hint meant to be set just before a change
+   and cleared after, left on permanently here, telling the compositor to
+   hold a full-width layer ready for the life of the page. On a phone that
+   is memory the browser reclaims by dropping tiles, and a dropped tile
+   coming back is what a flash IS.
+   Not proven from here -- a headless browser does not reproduce mobile
+   compositing, and screenshotting forces the repaint that hides it. */
+.filter-stack {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* The topic, year and month rows are each .filters and each was position:sticky
+   at the same offset, so as siblings they pinned on top of one another and the
+   year row covered the topic row's lower half. The wrapper is the sticky
+   element now; the rows inside it lay out normally and pin as one block. */
+.filter-stack {
+  position: sticky;
+  /* The banner belongs in this sum, for the same reason .mobile-menu and .nav
+     already carry it: the nav offsets itself by --occasion-banner-h, so on a
+     day with a banner it starts 37px lower while this stack stayed pinned at
+     var(--nav-h) -- and 37px of the topic row sat behind the nav. Found by
+     check_sticky_clear.py while fixing the identical fault on What's New,
+     not by anyone looking at the blog. That makes three rules in this file
+     that needed the same term and got it one at a time. */
+  top: calc(var(--nav-h) + var(--occasion-banner-h, 0px));
+  z-index: 50;
+  background: var(--card-bg);
+}
+.filter-stack .filters {
+  position: static;
+  top: auto;
+  z-index: auto;
+}
+
+.filters {
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  padding: .85rem 2rem;
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  position: sticky;
+  top: var(--nav-h);
+  z-index: 50;
+}
+.filter-pill {
+  padding: .3rem .85rem;
+  border-radius: 20px;
+  font-size: .78rem;
+  font-weight: 600;
+  border: 1.5px solid var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: all .15s;
+  white-space: nowrap;
+  font-family: var(--font);
+}
+.filter-pill:hover {
+  border-color: var(--orange);
+  color: var(--orange);
+}
+.filter-pill.active {
+  background: var(--orange);
+  border-color: var(--orange);
+  color: var(--ink);
+}
+
+/* ── LAYOUT ─────────────────────────────────────── */
+.layout {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem;
+  display: grid;
+  grid-template-columns: 1fr 300px;
+  gap: 2rem;
+  align-items: start;
+}
+
+/* ── POST GRID ──────────────────────────────────── */
+.posts-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 1.25rem;
+}
+
+.post-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  transition: transform .15s, box-shadow .15s, border-color .15s;
+  display: flex;
+  flex-direction: column;
+}
+.post-card:hover {
+  transform: translateY(-3px);
+  box-shadow: var(--shadow-lg);
+  border-color: rgba(196,164,132,.3);
+}
+
+/* Cloud accent.
+   One colour per cloud, so a card is identifiable in the grid before it is
+   read. Deliberately narrow: it sets a left edge on the card and recolours the
+   series tag badge, and touches nothing else. The warm site palette stays the
+   site palette -- the blog index mixes every series into one grid, and two full
+   themes would read as two different sites.
+   Any post without a cloud class is unchanged, which is most of them. */
+/* body.dark .post-card sets border-color later in this file and would win on
+   specificity, so the accent edge is stated for both themes explicitly. */
+.post-card.cloud,
+body.dark .post-card.cloud { border-left: 3px solid var(--cloud-accent); }
+.post-card.cloud:hover,
+body.dark .post-card.cloud:hover { border-left-color: var(--cloud-accent); }
+.post-card.cloud .tag-badge {
+  background: var(--cloud-accent-bg);
+  color: var(--cloud-accent-dim);
+}
+.cloud-aws   { --cloud-accent: #C4A484; --cloud-accent-bg: rgba(196,164,132,.14); --cloud-accent-dim: #705539; }
+/* Dusty indigo and olive sage, not the vendors' brand colours. Microsoft's
+   #0078D4 and Google's four-colour mark were both tried and both read as brand
+   assets pasted onto a warm palette. These are desaturated to the same degree
+   as the tan, so the three accents are one family: the reader still gets
+   "blue = Azure, green = GCP" without the page changing character. */
+.cloud-azure { --cloud-accent: #5B7B9A; --cloud-accent-bg: rgba(91,123,154,.16); --cloud-accent-dim: #3C5570; }
+.cloud-gcp   { --cloud-accent: #8A9A5B; --cloud-accent-bg: rgba(138,154,91,.16); --cloud-accent-dim: #515C32; }
+
+/* The dim variants are picked for contrast on the light card. Dark mode on this
+   site is a body.dark class, not a media query or data-theme attribute, so the
+   same hue is lifted there rather than a second palette being invented. */
+body.dark .cloud-aws   { --cloud-accent-dim: #D6B896; }
+body.dark .cloud-azure { --cloud-accent-dim: #9DB6CE; }
+body.dark .cloud-gcp   { --cloud-accent-dim: #BCC98E; }
+
+.post-card-body {
+  padding: 1.25rem;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.post-meta {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  margin-bottom: .7rem;
+  flex-wrap: wrap;
+}
+
+.tag-badge {
+  display: inline-block;
+  padding: .18rem .55rem;
+  border-radius: 4px;
+  font-size: .68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .06em;
+  background: var(--orange-bg);
+  color: var(--orange-dim);
+}
+
+.post-date {
+  font-size: .72rem;
+  color: var(--text-muted);
+  margin-left: auto;
+}
+
+.post-title {
+  font-family: var(--serif);
+  font-size: 1.02rem;
+  font-weight: 700;
+  line-height: 1.35;
+  color: var(--text);
+  margin-bottom: .6rem;
+  transition: color .15s;
+}
+.post-card:hover .post-title { color: var(--orange); }
+
+.post-excerpt {
+  font-size: .84rem;
+  color: var(--text-muted);
+  line-height: 1.6;
+  flex: 1;
+  margin-bottom: .85rem;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: .75rem;
+  border-top: 1px solid var(--border);
+}
+
+.read-time {
+  font-size: .72rem;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: .3rem;
+}
+
+.read-more {
+  font-size: .78rem;
+  font-weight: 600;
+  color: var(--orange);
+  display: flex;
+  align-items: center;
+  gap: .25rem;
+  transition: gap .15s;
+}
+.post-card:hover .read-more { gap: .45rem; }
+
+/* Empty state */
+.empty-state {
+  grid-column: 1/-1;
+  text-align: center;
+  padding: 3rem 1rem;
+  color: var(--text-muted);
+}
+.empty-state h3 { margin-bottom: .5rem; color: var(--text); }
+
+/* ── SIDEBAR ─────────────────────────────────────── */
+.sidebar { display: flex; flex-direction: column; gap: 1.25rem; }
+
+.sidebar-card {
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+
+.sidebar-title {
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .09em;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.sidebar-stats {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+}
+.sb-stat { text-align: center; }
+.sb-stat-n {
+  display: block;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--orange);
+  line-height: 1;
+}
+.sb-stat-l {
+  display: block;
+  font-size: .67rem;
+  color: var(--text-muted);
+  margin-top: .2rem;
+}
+
+.sidebar-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .45rem;
+}
+.sb-tag {
+  font-size: .73rem;
+  font-weight: 600;
+  padding: .2rem .6rem;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+  cursor: pointer;
+  transition: all .15s;
+}
+.sb-tag:hover, .sb-tag.active {
+  background: var(--orange-bg);
+  color: var(--orange);
+  border-color: rgba(196,164,132,.3);
+}
+
+.ask-cta {
+  background: linear-gradient(135deg, var(--ink), var(--ink-80));
+  border-color: rgba(196,164,132,.2) !important;
+  text-align: center;
+}
+.ask-cta-icon { font-size: 1.75rem; margin-bottom: .6rem; }
+.ask-cta-title {
+  font-size: .9rem;
+  font-weight: 700;
+  color: #fff;
+  margin-bottom: .35rem;
+}
+.ask-cta-sub {
+  font-size: .76rem;
+  color: rgba(255,255,255,.5);
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.ask-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .4rem;
+  background: var(--orange);
+  color: var(--ink);
+  font-size: .78rem;
+  font-weight: 700;
+  padding: .45rem 1rem;
+  border-radius: 20px;
+  transition: opacity .15s;
+}
+.ask-cta-btn:hover { opacity: .85; }
+
+/* ── POST PAGE ──────────────────────────────────── */
+.post-page-layout {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 2.5rem 2rem 4rem;
+}
+
+.post-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  font-size: .78rem;
+  color: var(--text-muted);
+  margin-bottom: 1.75rem;
+}
+.post-breadcrumb a { transition: color .15s; }
+.post-breadcrumb a:hover { color: var(--orange); }
+.post-breadcrumb-sep { color: var(--border); }
+
+.post-header { margin-bottom: 2.5rem; }
+
+.post-header-meta {
+  display: flex;
+  align-items: center;
+  gap: .65rem;
+  margin-bottom: .9rem;
+  flex-wrap: wrap;
+}
+
+.post-header h1 {
+  font-family: var(--serif);
+  font-size: clamp(1.5rem, 4vw, 2.15rem);
+  font-weight: 700;
+  line-height: 1.25;
+  letter-spacing: -.02em;
+  color: var(--text);
+  margin-bottom: .75rem;
+}
+
+.post-description {
+  font-size: 1.02rem;
+  line-height: 1.6;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+  max-width: 640px;
+}
+
+.post-info {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  font-size: .78rem;
+  color: var(--text-muted);
+  flex-wrap: wrap;
+}
+.post-info-dot {
+  width: 3px;
+  height: 3px;
+  border-radius: 50%;
+  background: var(--border);
+  flex-shrink: 0;
+}
+
+.post-divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 2.5rem;
+}
+
+/* ── VERIFICATION BADGE ────────────────────────────────────────
+   Opt-in accuracy note, rendered from the `verified:` front-matter
+   field by verification_html() in scripts/sync_blog.py. Applies to
+   every series. Sits directly under the post header, above the
+   "At a glance" box. Deliberately quieter than a callout inside the
+   post body: it is provenance metadata about the post, not part of
+   the argument the post is making. */
+.verified-badge {
+  display: flex;
+  align-items: flex-start;
+  gap: .6rem;
+  margin: -.5rem 0 1.75rem;
+  padding: .7rem .9rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid #1d8102;
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  font-size: .85rem;
+  line-height: 1.55;
+  color: var(--muted);
+}
+.verified-badge .verified-check {
+  color: #1d8102;
+  font-weight: 700;
+  flex-shrink: 0;
+  line-height: 1.5;
+}
+.verified-badge strong { color: var(--text); font-weight: 600; }
+
+@media (max-width: 640px) {
+  .verified-badge { font-size: .8rem; padding: .6rem .75rem; }
+}
+
+/* ── QUICK SUMMARY ─────────────────────────────────────────── */
+.quick-summary {
+  margin: -1rem 0 2.5rem;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--orange);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  box-shadow: var(--shadow-sm);
+  overflow: hidden;
+}
+
+.quick-summary summary {
+  display: flex;
+  align-items: center;
+  gap: .8rem;
+  min-height: 68px;
+  padding: .8rem 1rem;
+  cursor: pointer;
+  list-style: none;
+  color: var(--text);
+  user-select: none;
+}
+.quick-summary summary::-webkit-details-marker { display: none; }
+.quick-summary summary::marker { display: none; content: ""; }
+.quick-summary[open] summary { border-bottom: 1px solid var(--border); }
+
+.quick-summary-icon {
+  width: 32px;
+  height: 32px;
+  flex: 0 0 32px;
+  display: grid;
+  place-items: center;
+  border: 1px solid rgba(196,164,132,.45);
+  border-radius: 50%;
+  color: var(--orange);
+  background: var(--orange-bg);
+}
+
+.quick-summary-heading {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.25;
+}
+.quick-summary-heading strong { font-size: .92rem; }
+.quick-summary-heading small {
+  margin-top: .2rem;
+  color: var(--text-muted);
+  font-size: .72rem;
+  font-weight: 400;
+}
+
+.quick-summary-toggle {
+  position: relative;
+  width: 18px;
+  height: 18px;
+  margin-left: auto;
+  flex: 0 0 18px;
+}
+.quick-summary-toggle::before,
+.quick-summary-toggle::after {
+  content: "";
+  position: absolute;
+  left: 3px;
+  top: 8px;
+  width: 12px;
+  height: 1.5px;
+  border-radius: 2px;
+  background: var(--orange);
+  transition: transform .2s ease;
+}
+.quick-summary-toggle::after { transform: rotate(90deg); }
+.quick-summary[open] .quick-summary-toggle::after { transform: rotate(0); }
+
+.quick-summary-content { padding: .85rem 1rem 1rem; }
+
+.qs-rows { display: flex; flex-direction: column; gap: 0; margin-bottom: .85rem; }
+.qs-row {
+  display: grid;
+  grid-template-columns: 7.5rem 1fr;
+  gap: .5rem .85rem;
+  align-items: baseline;
+  padding: .6rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.qs-row:last-child { border-bottom: none; }
+.qs-row-label {
+  font-family: var(--mono);
+  font-size: .64rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: .12em;
+  color: var(--orange);
+  padding-top: .05rem;
+  white-space: nowrap;
+}
+.qs-row-text {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: .88rem;
+  line-height: 1.6;
+  /* Summaries are generated from the post body and carry bare identifiers --
+     pkt-srcaddr, ssm:StartSession. Without these two the row is clipped on a
+     ~360px Android viewport but not on a 390px+ iPhone, which is the same
+     failure the note above .post-body code documents at 386px: the page sets
+     overflow-x: hidden, so the tail is unreachable rather than scrollable.
+     min-width overrides a grid item's min-content floor so the 1fr track can
+     actually shrink; overflow-wrap then breaks only a token that cannot fit,
+     leaving ordinary prose wrapping on spaces. Unscoped on purpose -- the
+     width it fails at is a device fact, so the guard belongs at every width. */
+  min-width: 0;
+  overflow-wrap: break-word; /* iOS Safari below 15.4 has no `anywhere` */
+  overflow-wrap: anywhere;
+}
+.quick-summary-topics {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .85rem;
+}
+.quick-summary-topic {
+  padding: .2rem .5rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: .62rem;
+}
+
+/* ── "Was this useful?" — inside the At a glance box ──
+   Placed at the foot of the box rather than the top of it: the box opens the
+   post, so the question has to read as an aside, not as the first thing asked
+   of a reader who has not read anything yet. Hence the hairline rule above it,
+   the muted label, and controls sized well below the summary rows. */
+.qs-feedback {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  /* The whole group -- question and thumbs together -- sits at the right edge,
+     so it reads as one control rather than a label at one margin answered by
+     buttons at the other. */
+  justify-content: flex-end;
+  gap: .6rem .75rem;
+  margin-top: .9rem;
+  padding-top: .8rem;
+  border-top: 1px solid var(--border);
+}
+/* Plain sentence case, body font. The uppercase mono treatment belongs to the
+   row labels above, which are field names; this is a question being asked, and
+   dressing a question as a field label makes it read like part of the summary
+   rather than something addressed to the reader. */
+.qs-feedback-q {
+  color: var(--text-muted);
+  font-size: .82rem;
+}
+.qs-feedback-btns { display: flex; gap: .4rem; }
+
+.qs-vote {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  transition: color .18s ease, border-color .18s ease, background .18s ease;
+}
+.qs-vote svg { width: 15px; height: 15px; display: block; }
+.qs-vote:hover,
+.qs-vote:focus-visible {
+  color: var(--orange);
+  border-color: var(--orange);
+  background: var(--orange-bg);
+}
+.qs-vote[aria-pressed="true"] {
+  color: var(--orange);
+  border-color: var(--orange);
+  background: var(--orange-bg);
+}
+
+/* Reason chips appear only after a thumbs-down. An unqualified down-vote is a
+   number with no action attached to it; the reason is the part worth having. */
+.qs-feedback-reasons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: .4rem;
+  width: 100%;
+  margin-top: -.1rem;
+}
+.qs-reason {
+  padding: .28rem .6rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: .62rem;
+  cursor: pointer;
+  text-decoration: none;
+  transition: color .18s ease, border-color .18s ease;
+}
+.qs-reason:hover,
+.qs-reason:focus-visible { color: var(--orange); border-color: var(--orange); }
+/* The error report is the highest-value response on the page, so it is the one
+   chip that is styled to be found rather than to sit quietly. */
+.qs-reason-mail { border-style: dashed; border-color: rgba(196,164,132,.6); }
+
+/* Deliberately quiet: a plain-text link, not a button. Reopening the question
+   is a rare correction, not a thing to advertise next to "Thanks". */
+.qs-feedback-change {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--text-muted);
+  font-size: .72rem;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+  opacity: .7;
+}
+.qs-feedback-change:hover,
+.qs-feedback-change:focus-visible { color: var(--orange); opacity: 1; }
+
+.qs-feedback-thanks {
+  color: var(--text-muted);
+  font-size: .78rem;
+  font-style: italic;
+}
+.qs-feedback-count {
+  color: var(--text-muted);
+  font-family: var(--mono);
+  font-size: .62rem;
+  opacity: .75;
+}
+
+/* Fallback placement: a post the indexer has not summarised yet renders no
+   At a glance box at all, so the strip lands at the foot of the post body
+   instead. It needs its own breathing room there -- inside the box it borrows
+   the box's padding. */
+.qs-feedback-standalone {
+  margin-top: 2.5rem;
+  padding-top: 1rem;
+}
+
+@media (max-width: 640px) {
+  .qs-feedback { gap: .5rem; }
+  /* 30px is fine for a mouse and too small for a thumb. */
+  .qs-vote { width: 36px; height: 36px; }
+}
+
+/* ── AWS services list (blog sidebar) ──
+   Replaced a bubble cloud. The column is ~211px wide; circles sized to their
+   labels came out up to 72px across, so nine of eighteen could be placed and
+   two thirds of the list was dropped under a heading that said "across all
+   posts". Bars fit the shape of the space, so every service fits. */
+/* Confirmation that a click did something. Without it the only feedback was
+   the results count further up the page, which is off-screen on mobile and
+   easy to miss on desktop -- so the filter looked broken and the natural
+   response was to click again, which cleared it. */
+.svc-clear {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--orange);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+  cursor: pointer;
+}
+
+.svc-filter-note {
+  margin: -.2rem 0 .5rem;
+  padding: .35rem .5rem;
+  border-radius: 5px;
+  background: var(--orange-bg);
+  color: var(--text);
+  font-size: .68rem;
+  line-height: 1.4;
+}
+
+.svc-list {
+  max-height: 320px;
+  overflow-y: auto;
+  margin: -.15rem 0 .1rem;
+  /* Room for the scrollbar so it never sits on top of the counts. */
+  padding-right: .3rem;
+}
+.svc-list::-webkit-scrollbar { width: 5px; }
+.svc-list::-webkit-scrollbar-thumb {
+  background: var(--border);
+  border-radius: 3px;
+}
+.svc-row { padding: .3rem 0; }
+.svc-head {
+  display: flex;
+  align-items: baseline;
+  gap: .35rem;
+  /* Every bar spans the same width beneath, so lengths stay comparable
+     without a fixed name column truncating a third of the names. */
+  margin-bottom: .2rem;
+}
+.svc-name {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: .72rem;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-decoration: none;
+  /* It is a button so it is keyboard reachable and announced as an action,
+     but it has to read as a label in a list, not as a control. */
+  padding: 0;
+  border: 0;
+  background: none;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+}
+.svc-name:hover,
+.svc-name:focus-visible { color: var(--orange); }
+.svc-row.active .svc-name { color: var(--orange); font-weight: 600; }
+.svc-row.active .svc-fill { background: var(--text); }
+
+.svc-link {
+  font-size: .68rem;
+  line-height: 1;
+  color: var(--text-muted);
+  text-decoration: none;
+  opacity: 0;
+  transition: opacity .15s ease, color .15s ease;
+}
+/* Revealed on hover so 93 arrows do not compete with the bars for attention,
+   but always present in the layout so nothing shifts when it appears. */
+.svc-row:hover .svc-link { opacity: .7; }
+.svc-link:hover, .svc-link:focus-visible { opacity: 1; color: var(--orange); }
+.svc-link:focus-visible { outline: 1px solid var(--orange); outline-offset: 2px; }
+
+a.svc-name:hover,
+a.svc-name:focus-visible {
+  color: var(--orange);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+/* Keyboard users get a visible target even without the pointer. */
+a.svc-name:focus-visible { outline: 1px solid var(--orange); outline-offset: 2px; }
+.svc-track {
+  display: block;
+  height: 4px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.svc-fill {
+  display: block;
+  height: 100%;
+  border-radius: 3px;
+  background: var(--orange);
+}
+
+/* ── SERVICES WIDGET: ONE CARD, ONE SECTION PER CLOUD ─────────────────────
+   The widget was AWS-only, because the AWS vocabulary comes from botocore and
+   there is no equivalent for the other two. Azure and GCP now have hand-curated
+   catalogues (scripts/azure_services.json, scripts/gcp_services.json) and get
+   their own sections here.
+
+   Each section carries `cloud cloud-<key>`, the same classes the filter pills
+   and post cards use, so --cloud-accent resolves to that cloud's hue and a bar's
+   colour means the same thing in the sidebar as it does in the grid. Sections
+   are scoped to their own posts, so the lengths are honestly different: AWS runs
+   to ~119 services across ~105 posts while GCP is 13 across 5, and it would be
+   worse to hide that than to show a short list that grows daily.
+
+   Each list scrolls on its own rather than the card scrolling as a whole, so a
+   long AWS list cannot push Azure and GCP out of reach -- and the per-section
+   max-height is smaller than the AWS one for the same reason. */
+.svc-group + .svc-group { margin-top: .9rem; }
+.svc-group-title {
+  font: 700 9.5px/1 var(--font);
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  /* The accent itself, not the dim variant: this is a 9.5px label on the card,
+     and --cloud-accent-dim is tuned for body-sized text on a tinted pill. */
+  color: var(--cloud-accent-dim, var(--text-muted));
+  margin: 0 0 .45rem;
+  padding-bottom: .3rem;
+  border-bottom: 1px solid var(--border);
+}
+.svc-group .svc-fill { background: var(--cloud-accent, var(--orange)); }
+.svc-group .svc-name:hover,
+.svc-group .svc-name:focus-visible { color: var(--cloud-accent-dim, var(--orange)); }
+.svc-group .svc-row.active .svc-name { color: var(--cloud-accent-dim, var(--orange)); }
+/* Azure and GCP are short lists today; capping them keeps the AWS section
+   reachable without scrolling past a full screen of one cloud. */
+.svc-group.cloud-azure .svc-list,
+.svc-group.cloud-gcp .svc-list { max-height: 200px; }
+.svc-count {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-family: var(--mono);
+  font-size: .62rem;
+  color: var(--text-muted);
+  text-align: right;
+  /* Digits line up in a column rather than wobbling. */
+  font-variant-numeric: tabular-nums;
+}
+.svc-foot {
+  margin-top: .5rem;
+  padding-top: .5rem;
+  border-top: 1px solid var(--border);
+  font-size: .66rem;
+  line-height: 1.4;
+  color: var(--text-muted);
+  opacity: .8;
+}
+
+/* ── POST CONTENT ────────────────────────────────── */
+.post-body {
+  font-size: 1rem;
+  line-height: 1.75;
+  color: var(--text);
+}
+.post-body img, .post-body iframe, .post-body table { max-width: 100%; }
+
+.post-body h1,
+.post-body h2,
+.post-body h3,
+.post-body h4 {
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -.01em;
+  margin: 2rem 0 .75rem;
+  color: var(--text);
+}
+.post-body h2 { font-size: 1.4rem; }
+.post-body h3 { font-size: 1.15rem; }
+.post-body h4 { font-size: 1rem; color: var(--text-muted); }
+
+.post-body p { margin-bottom: 1.35rem; }
+
+.post-body ul,
+.post-body ol {
+  margin: 0 0 1.35rem 1.5rem;
+}
+.post-body li { margin-bottom: .4rem; }
+
+.post-body a {
+  color: var(--acc-ink, var(--orange));
+  text-decoration: underline;
+  text-decoration-color: rgba(196,164,132,.3);
+  transition: text-decoration-color .15s;
+}
+.post-body a:hover { text-decoration-color: var(--orange); }
+
+.post-body blockquote {
+  margin: 1.5rem 0;
+  padding: .85rem 1.25rem;
+  /* Rust, not --orange. A blockquote is the author's aside; it belongs to the
+     page, not to a cloud, so it should not wear an accent that means AWS. */
+  border-left: 3px solid var(--rust);
+  background: var(--rust-bg);
+  border-radius: 0 var(--radius) var(--radius) 0;
+  color: var(--ink-60);
+  font-style: italic;
+}
+
+.post-body pre {
+  background: #11140F;
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  overflow-x: auto;
+  margin: 1.5rem 0;
+  border: 1px solid rgba(255,255,255,.06);
+  position: relative;
+}
+.post-body code {
+  font-family: var(--mono);
+  font-size: .84em;
+}
+.post-body pre code {
+  background: none;
+  padding: 0;
+  color: #abb2bf;
+  font-size: .82rem;
+  line-height: 1.7;
+}
+.post-body :not(pre) > code {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .1em .35em;
+  font-size: .85em;
+  color: var(--orange-dim);
+}
+
+.post-body table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: .875rem;
+}
+.post-body th,
+.post-body td {
+  padding: .6rem .85rem;
+  border: 1px solid var(--border);
+  text-align: left;
+}
+.post-body th {
+  background: var(--surface);
+  font-weight: 600;
+  font-size: .78rem;
+  text-transform: uppercase;
+  letter-spacing: .05em;
+  color: var(--text-muted);
+}
+.post-body tr:hover td { background: var(--surface); }
+
+.post-body hr {
+  border: none;
+  /* A section break is the most machine-made object on a page. Rust at low
+     opacity reads as a drawn line rather than a rule. */
+  border-top: 1px solid var(--rust);
+  opacity: .5;
+  margin: 2rem 0;
+}
+
+.post-body img {
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-md);
+  margin: 1rem 0;
+}
+
+/* Diagrams in dark mode.
+   ----------------------
+   Every diagram is a standalone SVG with its own hardcoded #F8F7F5 ground, and
+   it is referenced with <img>, so page CSS cannot reach inside it -- no custom
+   properties, no theme inheritance. On a dark card that ground measures 14.5:1,
+   a glaring white slab in the middle of the article.
+
+   Two obvious fixes are both wrong here:
+
+   * filter: invert() would recolour all 122 colours these diagrams use,
+     including #CC0C39 red and #1D8102 green, which carry meaning. A diagram
+     whose danger-red turns cyan is worse than a bright one.
+   * @media (prefers-color-scheme) inside each SVG would work, but this site's
+     dark mode is a manual toggle that ignores the OS setting, so the diagram
+     would disagree with the page whenever the two differ.
+
+   So the ground is dimmed rather than recoloured, and framed so it reads as an
+   inset paper figure. Hue is untouched, so every colour keeps its meaning.
+
+   Measured 2026-11-08 against the real dark page background rgb(29,30,27)
+   and the darkest diagram ink #1f2933:
+
+       brightness   ground     vs page      ink on ground
+       1.00         #FFFFFF    16.75:1      14.76:1
+       0.93         #EDEDED    14.31:1      13.09:1     <- current
+       0.82         #D1D1D1    10.97:1      10.55:1     <- until 2026-11-08
+
+   Every value clears WCAG AAA by a wide margin, so this was never an
+   accessibility question -- it is purely how bright a panel should be at
+   night, and the old value traded far more crispness than it needed to.
+
+   NOTE: the comment here previously claimed .82 gave 9.57:1 against the page
+   and 10.25:1 for ink. Neither reproduces against the measured background;
+   the figures above were computed rather than inherited. */
+/* The frame is drawn with a SPREAD SHADOW, not padding (2026-11-01).
+   padding + border on the <img> itself, under border-box, came out of the
+   image's own width: toggling to dark re-rendered the diagram 30px narrower
+   and reflowed the page under the reader. Measured on week 11: 694px wide in
+   light, 664px in dark. Jay: "the picture is kind of shrinking."
+   A box-shadow with spread paints the same inset-paper border and costs
+   nothing in layout, so the image is now byte-for-byte the same size in both
+   themes. brightness was .82 until 2026-11-08.
+
+   Jay, reading a post on a phone in dark mode: "why is this color kind of
+   grayish... it's not that bright. Why don't we have a generic standard white
+   background for the architecture diagrams." He was right, and measuring
+   agreed with him: .82 renders a pure-white SVG at #D1D1D1, which reads as a
+   dull grey panel rather than as paper, and makes a good diagram look cheap.
+
+   Raised to .93 -> #EDEDED. Still visibly white; still short of raw #FFFFFF,
+   which is what the dim exists to avoid on a near-black page. The argument
+   for dimming AT ALL is unchanged and still documented above -- only its
+   strength moved.
+
+   The SVGs themselves have always been #ffffff. Nothing is wrong with the
+   files; this rule is the only thing that greys them, and only in dark
+   mode. */
+body.dark .post-body img[src*="/diagrams/"] {
+  filter: brightness(.93);
+  background: #F8F7F5;
+  border-radius: 6px;
+  box-shadow: 0 0 0 14px #F8F7F5,
+              0 0 0 15px var(--border),
+              0 6px 22px rgba(0,0,0,.38);
+}
+
+/* REMOVED 2026-11-06: .diagram-wide, a full-bleed treatment for architecture
+   diagrams. It existed for two days and both of its bugs were found by Jay on
+   the live site rather than by any check here.
+   -------------------------------------------------------------------------
+   It set width:min(1060px,94vw) with left:50% + translateX(-50%) so a diagram
+   escaped the ~696px article column and rendered around 1060px. The stated
+   reason was label size: a wide diagram scaled into the column put its text at
+   6.8px against 15px body.
+
+   That reason did not survive being checked against the other labs. AWS
+   diagrams author a 780-wide viewBox with max-width:780px and a plain
+   <figure class="screenshot">, so they fill the column exactly, left edge on
+   the text, and their labels render at about 8px. The Azure diagrams author
+   13.5px type on a 960 canvas, which in the same column is 9.8px -- ALREADY
+   LARGER than the AWS house standard. There was never a readability problem
+   that needed the column broken; there was a diagram authored too wide.
+
+   What it cost instead: the diagram no longer lined up with the heading above
+   it or the prose below it, on all eleven Azure posts. Jay, 2026-11-06:
+   "it's coming out of the whole design ... in AWS it sits directly under
+   architecture and workflow with the same length."
+
+   Before that, the first version used margin-left:50% instead of left:50%.
+   Something later in this file resets figure margins to 0, so the margin lost
+   and the transform did not, and every Azure diagram hung 165px off the side
+   of the viewport. The lesson from that one is worth keeping even though the
+   rule is gone: A TWO-PROPERTY IDIOM WHERE EITHER HALF CAN BE OVERRIDDEN
+   ALONE FAILS HALFWAY, WHICH IS WORSE THAN NOT APPLYING AT ALL.
+
+   The real lesson is the first one though. Both labs render the same kind of
+   figure, AWS had already answered this, and I invented a new mechanism
+   without looking. Match the established pattern before adding a rule.
+
+   Azure diagrams now use <figure class="screenshot">, the same as AWS and the
+   same as every other figure on the site. If a diagram's labels are too small
+   in the column, the fix is to re-author the diagram at a narrower canvas,
+   not to widen the page. */
+
+/* Dark-mode overrides for imported post bodies.
+   ---------------------------------------------
+   Older posts carry inline style attributes from their original source, and an
+   inline style beats an ordinary stylesheet rule -- which is why this used to
+   be done in JavaScript, walking every element in #jk-post and writing
+   background, color and border-color onto each one. On a long post that is
+   ~660 elements and close to 2,000 style writes per toggle, and it is why
+   switching themes felt slow.
+
+   Author !important outranks inline, so CSS can do the same job with no JS and
+   no per-element work. The colours are tokens now too: the old loop hardcoded
+   #e6edf3 text and #FF9900 links, neither of which belongs to the palette. */
+body.dark #jk-post,
+body.dark #jk-post *:not(pre):not(code):not(img):not(svg):not(.val):not(.zoom-trigger):not(.code-block):not(.code-header):not(.code-lang):not(.code-dot) {
+  background: transparent !important;
+  color: var(--text) !important;
+  border-color: var(--border) !important;
+}
+
+/* ── The two ways the blanket rule above gets a post wrong ──────────────
+
+   1. Excluded and light. The exclusion list exists so syntax-highlighted
+      <pre> keeps its own palette instead of being flattened. But it skips
+      every <code>, and `code.inline` is not inside a <pre> and has no dark
+      palette of its own -- so it kept #0f1111 text on an #f5f5f5 chip, on a
+      #181818 page. Legible inside the chip, a glare on the page, on every
+      post that uses inline code. Reported 2026-08-28.
+
+      #jk-post code.inline is (1,1,1), so a (1,2,1) rule wins it outright and
+      no !important is needed here.
+
+   2. Not excluded and meaningful. The code-block chrome was matched by the
+      blanket and flattened to transparent. For the three header dots that is
+      not a recolour but a disappearance -- they are pure background with no
+      text to fall back on. Adding an override could not fix it: the blanket
+      is (1,3,5) and !important, so a normal override loses on specificity.
+      Excluding them is what works, and it needs no colours of its own
+      because the code block is deliberately dark in BOTH themes already. */
+body.dark #jk-post code.inline {
+  background: var(--card-bg);
+  color: var(--orange);
+  border-color: var(--border);
+}
+body.dark #jk-post a { color: var(--orange) !important; }
+/* The zoom button keeps its own fill; the old loop skipped it for the same reason. */
+body.dark #jk-post .zoom-trigger { background: var(--orange) !important; color: var(--ink) !important; }
+
+/* ── POST FOOTER ─────────────────────────────────── */
+.post-tags {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  flex-wrap: wrap;
+  margin-top: 2.5rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+.post-tags-label {
+  font-size: .72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-muted);
+}
+
+.post-nav {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-top: 2rem;
+}
+.post-nav-link {
+  padding: .85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  background: var(--card-bg);
+  transition: border-color .15s, box-shadow .15s;
+}
+.post-nav-link:hover {
+  border-color: rgba(196,164,132,.4);
+  box-shadow: var(--shadow-md);
+}
+.post-nav-link.prev { text-align: left; }
+.post-nav-link.next { text-align: right; }
+.post-nav-dir {
+  font-size: .68rem;
+  text-transform: uppercase;
+  letter-spacing: .08em;
+  color: var(--text-muted);
+  font-weight: 600;
+  display: block;
+  margin-bottom: .25rem;
+}
+.post-nav-title {
+  font-size: .82rem;
+  font-weight: 600;
+  color: var(--text);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.4;
+}
+
+/* ── COMMENTS ────────────────────────────────────── */
+.comments-section {
+  margin-top: 3rem;
+  padding-top: 2rem;
+  border-top: 1px solid var(--border);
+}
+
+/* No background here, deliberately.
+   Disqus renders its own theme and ignores anything we pass in the config --
+   colorScheme is not one of its supported options, which I assumed it was and
+   should have checked. It auto-detects instead, and gets it backwards: its
+   light theme appeared inside a dark page and its dark theme inside a light
+   one, both times unreadable.
+   Giving this element a background made that mismatch visible as a frame around
+   the widget. Without one, Disqus's own background shows through and the widget
+   is at least internally consistent -- dark text on its light ground, or light
+   on its dark one -- whichever it picks.
+   The real control is the site-level setting in the Disqus admin, Appearance ->
+   Color scheme. Nothing in this stylesheet can override it. */
+.comments-section h3 {
+  font-size: 1rem;
+  font-weight: 700;
+  margin-bottom: 1.5rem;
+  color: var(--text);
+}
+
+/* ── BACK TO TOP ─────────────────────────────────── */
+.back-top {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 1.5rem;
+  right: auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--orange);
+  color: var(--ink);
+  border: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity .2s, transform .2s;
+  box-shadow: var(--shadow-md);
+  font-size: 1rem;
+  z-index: 200;
+}
+.back-top.show { opacity: 1; transform: translateY(0); }
+
+/* ── FOOTER ─────────────────────────────────────── */
+.footer {
+  background: var(--surface);
+  border-top: 1px solid var(--border);
+  color: var(--text-muted);
+  text-align: center;
+  padding: 1.75rem 2rem;
+  font-size: .78rem;
+}
+.footer a { color: var(--orange); }
+
+/* ── SEARCH HIGHLIGHT ────────────────────────────── */
+mark {
+  background: rgba(196,164,132,.2);
+  color: inherit;
+  border-radius: 2px;
+  padding: 0 2px;
+}
+
+/* ── RESPONSIVE ─────────────────────────────────── */
+@media (max-width: 900px) {
+  .layout { grid-template-columns: 1fr; }
+  .sidebar { display: flex; flex-direction: row; flex-wrap: wrap; gap: 1rem; }
+  .sidebar-card { flex: 1 1 280px; }
+  .posts-grid { grid-template-columns: 1fr; }
+}
+
+/* ── HAMBURGER ───────────────────────────────────── */
+.hamburger {
+  display: none;
+  flex-direction: column; justify-content: center; gap: 5px;
+  background: transparent; border: none; cursor: pointer;
+  padding: .4rem; flex-shrink: 0;
+}
+.hamburger span {
+  display: block; width: 20px; height: 2px;
+  background: var(--nav-text-dim); border-radius: 2px;
+  transition: all .2s;
+}
+.hamburger.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
+.hamburger.open span:nth-child(2) { opacity: 0; }
+.hamburger.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none;
+  flex-direction: column;
+  /* The banner has to be in this sum. .nav already offsets itself by
+     --occasion-banner-h a few rules up, so on any day with a banner the nav
+     starts lower while this panel stayed pinned at var(--nav-h) -- opening the
+     menu slid it 37px UP over the nav and covered the bottom of the hamburger,
+     which is why it could be opened and then not closed. index.html has always
+     had the calc; blog.css was the copy that missed it. */
+  position: fixed;
+  top: calc(var(--nav-h) + var(--occasion-banner-h, 0px));
+  max-height: calc(100vh - var(--nav-h) - var(--occasion-banner-h, 0px));
+  overflow-y: auto;
+  left: 0; right: 0; z-index: 999;
+  background: var(--card-bg);
+  border-bottom: 1px solid var(--border);
+  padding: .5rem 1.25rem 1rem;
+  gap: .1rem;
+  transition: background .3s;
+}
+.mobile-menu a {
+  display: block; padding: .65rem .5rem;
+  color: var(--text); text-decoration: none;
+  font-size: .9rem; border-bottom: 1px solid var(--border);
+  transition: color .15s;
+}
+.mobile-menu a:hover { color: var(--orange); }
+/* Same bare glyph as the nav. Only the display override is needed here, to beat
+   the `.theme-toggle { display: none }` in the mobile breakpoint below -- the
+   sizing comes from the base rule, so the two cannot drift. Padded out to a
+   44px tap target, which the 32px box alone would not give. */
+/* Left edge lined up with the links above it. Centring a 44px box put the
+   glyph 22px in while every link sits at 8px, so the one wordless row in the
+   menu also looked like the misaligned one. Still a 44px tap target. */
+.mobile-menu .theme-toggle {
+  display: flex !important;
+  margin-top: .35rem; align-self: stretch;
+  justify-content: flex-start;
+  width: auto; height: 44px; padding: 0 .5rem;
+}
+.mobile-menu.open { display: flex; }
+
+@media (max-width: 640px) {
+  .nav { padding: 0 1rem; gap: .75rem; }
+  /* The links stay. This used to hide .nav-links and swap in a hamburger whose
+     menu held exactly two things -- a Home link and the theme toggle -- which
+     is less navigation than simply showing the bar, and it did not match the
+     intelligence pages or now.html. Measured at 320px: logo mark, three links
+     and the icons come to 262px inside a 320 viewport, so there is nothing to
+     collapse. The brand NAME still goes; the mark keeps the link home. */
+  .nav-logo .brand-name { display: none; }
+  .nav-links { display: flex; gap: .8rem; }
+  .nav-links a { font-size: 13px; }
+  /* Five links, not three. The measurement above was taken when this bar held
+     Portfolio, Blog and Intelligence. What's new and Live status were added so
+     that every page is one click from every other, and at 390px the row stopped
+     fitting -- so the whole PAGE scrolled sideways, which is a worse problem
+     than the one the extra links solved. The row scrolls inside itself instead:
+     nothing is hidden, nothing is collapsed behind a menu, and the page holds
+     still. The scrollbar is suppressed because a grey trough under a nav bar
+     reads as damage. */
+  /* One row again. The forced break existed because five links and three
+     controls could not share a phone's width; the cairn put the links
+     behind a mark, so the bar is a mark, a page name and the icons. Left
+     in, it stranded the controls on a second row and stood the bar at
+     280px tall, which is what made this header look broken. */
+  .nav { flex-wrap: nowrap; }
+  .nav-links { flex-wrap: nowrap; min-width: 0; }
+  .nav-links a { white-space: nowrap; }
+  .hamburger { display: none; }
+  #nav-search-btn { display: none; }
+  /* 2.125rem: this hero centres its content inside a min-height, so
+     padding-top moves the heading at HALF strength. Set from measurement
+     to land the heading with the other tabs -- check_shell_consistency. */
+  .hero { padding: 2.3125rem 1rem 2rem; }
+  /* One scrollable row instead of six wrapped ones. At 375px the wrapped
+     pills made the sticky bar 237px tall — with the 64px nav that is 37% of
+     the screen permanently occupied while scrolling. Swiping the chips keeps
+     filtering available without eating the viewport. */
+  .filters {
+    padding: .7rem 1rem;
+    top: var(--nav-h);
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+  }
+  .filters::-webkit-scrollbar { display: none; }
+  .filters .filter-pill { flex: 0 0 auto; }
+  /* Fade the right edge so the row reads as "continues" rather than "ends".
+     Masking the scroll container works where a pseudo-element does not: a
+     mask is positioned to the element's box, so it stays at the edge, while
+     an ::after inside a scroller would scroll away with the chips. */
+  .filters {
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 42px), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 42px), transparent);
+  }
+  /* The year and month rows fit without scrolling — no edge to hint at. */
+  .filters.year-filters,
+  .filters.month-filters,
+  .filters.day-filters {
+    -webkit-mask-image: none;
+    mask-image: none;
+  }
+  .layout { padding: 1.5rem 1rem; }
+  .post-page-layout { padding: 1.5rem 1rem 3rem; overflow-x: hidden; }
+  .quick-summary { margin-top: -.75rem; }
+  .quick-summary summary { padding: .75rem; }
+  .quick-summary-content { padding: .75rem .75rem .85rem; }
+  .quick-summary-heading small { display: none; }
+  .qs-row { grid-template-columns: 6rem 1fr; gap: .35rem .6rem; }
+  .qs-row-text { font-size: .85rem; }
+  .post-nav { grid-template-columns: 1fr; }
+  .back-top { bottom: 1.5rem; left: 1.5rem; right: auto; }
+  .ask-launcher { bottom: 1.5rem; right: 1.5rem; width: 44px; height: 44px; }
+  .sidebar { flex-direction: column; }
+  .sidebar-card { flex: 1 1 100%; }
+  #jk-post .grid-2 { grid-template-columns: 1fr !important; }
+}
+
+/* ── FEEDBACK WIDGET ────────────────────────────── */
+/* A small square chip inset from the edge, not a tall dark tab clamped to it.
+   The button markup on 109 pages hardcodes a filled star glyph and the arch
+   pages are never rebuilt, so the outlined star is drawn here as a mask and
+   the glyph is suppressed with font-size:0 rather than edited page by page. */
+.fb-btn {
+  /* Inset from the edge. 2px looked unfinished -- flush against the viewport
+     rather than deliberately placed -- and the reason for it did not hold: the
+     content is full-bleed at every width, so hugging the edge did not avoid an
+     overlap, it just made the button look stuck to the glass. Verified at 667
+     and 1280 across three scroll positions that nothing is actually covered;
+     the chip sits over card padding, not text. */
+  position: fixed; right: 14px; top: 50%; transform: translateY(-50%); z-index: 900;
+  width: 40px; height: 40px; border-radius: 11px;
+  /* Opaque, not translucent. The button is fixed and floats over whatever the
+     page puts behind it -- on the home page that is a dark hero video -- so a
+     translucent fill takes the backdrop's brightness and a themed star colour
+     lands dark-on-dark. An opaque chip keeps star-vs-chip contrast fixed, and
+     the border plus shadow separate it from the backdrop. */
+  background: var(--card-bg); color: var(--text);
+  border: 1px solid var(--nav-icon-border);
+  box-shadow: 0 2px 10px rgba(0,0,0,.28);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer; font-size: 0;
+  transition: border-color .2s, color .2s, background .2s;
+}
+.fb-btn::before {
+  content: ''; width: 19px; height: 19px; background: currentColor;
+  -webkit-mask: var(--fb-star) center / contain no-repeat;
+          mask: var(--fb-star) center / contain no-repeat;
+}
+/* Hover keeps the opaque fill -- a translucent tint here would undo the point. */
+/* A 44px thumb target without a 44px block of paint. The button is 34px on a
+   phone, already past the 24px WCAG 2.5.8 floor, and growing it would put
+   more opaque square over the body text it floats above. The touch area is
+   extended past the edge instead: invisible, no layout, nothing moves. */
+.fb-btn::after{content:'';position:absolute;top:50%;left:50%;
+  transform:translate(-50%,-50%);width:44px;height:44px}
+.fb-btn:hover { border-color: #C4A484; color: #C4A484; box-shadow: 0 3px 14px rgba(0,0,0,.34); }
+@media (max-width: 640px) {
+  /* Tighter on a phone, where 14px of gutter is a bigger share of the screen. */
+  .fb-btn { right: 8px; width: 34px; height: 34px; border-radius: 10px; }
+  .fb-btn::before { width: 16px; height: 16px; }
+}
+.fb-overlay {
+  display: none; position: fixed; inset: 0; z-index: 1200;
+  background: rgba(0,0,0,0.55); align-items: flex-end; justify-content: flex-start; padding: 1.75rem;
+}
+.fb-overlay.open { display: flex; }
+.fb-modal { background: #1D2322; border: 1px solid rgba(196,164,132,0.25); border-radius: 16px; padding: 1.5rem; width: 300px; }
+.fb-title { color: #F5F5F3; font-size: 15px; font-weight: 600; margin-bottom: .35rem; }
+.fb-sub { color: #A3ABA9; font-size: 12px; margin-bottom: 1.25rem; }
+.fb-stars { display: flex; gap: 8px; margin-bottom: .5rem; }
+.fb-star { width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid rgba(196,164,132,0.3); background: transparent; display: flex; align-items: center; justify-content: center; cursor: pointer; color: #6E7472; font-size: 18px; transition: all .15s; }
+.fb-star.on { border-color: #C4A484; color: #C4A484; background: rgba(196,164,132,0.1); }
+.fb-labels { display: flex; justify-content: space-between; font-size: 11px; color: #6E7472; margin-bottom: 1rem; }
+.fb-textarea { width: 100%; background: #11140F; border: 1px solid rgba(196,164,132,0.2); border-radius: 8px; color: #F5F5F3; font-size: 13px; padding: .6rem .75rem; resize: none; height: 68px; margin-bottom: 1rem; font-family: inherit; box-sizing: border-box; }
+.fb-textarea::placeholder { color: #6E7472; }
+.fb-textarea:focus { outline: none; border-color: rgba(196,164,132,0.5); }
+.fb-footer { display: flex; justify-content: space-between; align-items: center; }
+.fb-skip { background: transparent; border: none; color: #6E7472; font-size: 13px; cursor: pointer; }
+.fb-send { background: #C4A484; color: #11140F; border: none; border-radius: 8px; padding: .45rem 1.1rem; font-size: 13px; font-weight: 700; cursor: pointer; }
+.fb-send:hover { background: #B09173; }
+.fb-thanks { text-align: center; padding: 1rem 0; color: #F5F5F3; font-size: 14px; }
+
+/* ── ASK WIDGET ─────────────────────────────────── */
+@keyframes ask-pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(196,164,132,0.25), 0 4px 20px rgba(0,0,0,0.5); }
+  50%       { box-shadow: 0 0 0 7px rgba(196,164,132,0.06), 0 4px 20px rgba(0,0,0,0.5); }
+}
+.ask-launcher {
+  position: fixed; bottom: 1.75rem; right: 1.75rem; z-index: 900;
+  width: 52px; height: 52px; border-radius: 50%;
+  background: #11140F; color: #C4A484;
+  border: 1.5px solid rgba(196,164,132,0.5);
+  display: flex; align-items: center; justify-content: center;
+  cursor: pointer;
+  animation: ask-pulse 3s ease-in-out infinite;
+  transition: border-color 0.2s, transform 0.15s;
+}
+.ask-launcher:hover {
+  border-color: #C4A484; transform: scale(1.12); animation: none;
+  box-shadow: 0 0 0 8px rgba(196,164,132,0.12), 0 4px 28px rgba(196,164,132,0.25);
+}
+.ask-overlay {
+  position: fixed; inset: 0; z-index: 950;
+  background: rgba(0,0,0,0.65);
+  display: flex; align-items: center; justify-content: center; padding: 1rem;
+  opacity: 0; pointer-events: none; transition: opacity 0.2s;
+}
+.ask-overlay.open { opacity: 1; pointer-events: all; }
+.ask-terminal {
+  width: 100%; max-width: 640px; background: #11140F;
+  border: 1px solid #2E3635; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 24px 80px rgba(0,0,0,0.7);
+  transform: translateY(16px) scale(0.98); transition: transform 0.2s ease;
+  max-height: 90vh; display: flex; flex-direction: column;
+}
+.ask-overlay.open .ask-terminal { transform: translateY(0) scale(1); }
+.ask-titlebar {
+  display: flex; align-items: center; gap: .5rem;
+  padding: .75rem 1rem; background: #1D2322; border-bottom: 1px solid #2E3635; flex-shrink: 0;
+}
+.ask-dot { width: 12px; height: 12px; border-radius: 50%; }
+.ask-dot-red    { background: #ff5f57; }
+.ask-dot-yellow { background: #febc2e; }
+.ask-dot-green  { background: #28c840; }
+.ask-titlebar-label {
+  flex: 1; text-align: center; font-family: var(--mono);
+  font-size: .72rem; color: #7E8584; letter-spacing: .04em;
+}
+.ask-close {
+  background: transparent; border: 0; cursor: pointer;
+  color: #7E8584; font-size: 1rem; line-height: 1; padding: 0; transition: color .15s;
+}
+.ask-close:hover { color: #e6edf3; }
+.ask-body { padding: 1.25rem 1.25rem 0; flex-shrink: 0; }
+.ask-prompt-row { display: flex; align-items: flex-start; gap: .5rem; margin-bottom: 1rem; }
+.ask-prompt-label { font-family: var(--mono); font-size: .8rem; color: #C4A484; white-space: nowrap; padding-top: .15rem; flex-shrink: 0; }
+.ask-input {
+  flex: 1; background: transparent; border: 0; outline: 0;
+  color: #e6edf3; font-family: var(--mono); font-size: .8rem;
+  line-height: 1.5; resize: none; padding: 0; min-width: 0; caret-color: #C4A484;
+}
+.ask-input::placeholder { color: #4A5250; }
+.ask-send-row { display: flex; justify-content: flex-end; padding-bottom: 1rem; border-bottom: 1px solid #1D2322; }
+.ask-send-btn {
+  background: #C4A484; color: #11140F; border: 0; border-radius: 4px; cursor: pointer;
+  font-family: var(--mono); font-size: .72rem; font-weight: 700;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: .4rem 1rem; transition: background .15s, opacity .15s;
+}
+.ask-send-btn:hover { background: #B09173; }
+.ask-send-btn:disabled { opacity: .35; cursor: not-allowed; }
+.ask-output { padding: 1rem 1.25rem 1.25rem; overflow-y: auto; max-height: 340px; flex: 1; display: none; }
+.ask-output.visible { display: block; }
+.ask-output-label { font-family: var(--mono); font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #C4A484; margin-bottom: .6rem; }
+.ask-answer { font-size: .85rem; color: #D1D5D4; line-height: 1.8; white-space: pre-wrap; margin-bottom: 1rem; }
+.ask-answer code { font-family: var(--mono); font-size: .78rem; background: #1D2322; color: #C4A484; border: 1px solid #2E3635; border-radius: 3px; padding: .05em .4em; }
+.ask-sources-label { font-family: var(--mono); font-size: .65rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: #7E8584; margin-bottom: .5rem; margin-top: .75rem; }
+.ask-sources a { display: flex; align-items: center; gap: .4rem; font-family: var(--mono); font-size: .75rem; color: #8FAE9C; text-decoration: none; margin-bottom: .3rem; transition: color .15s; }
+.ask-sources a::before { content: '└'; color: #4A5250; }
+.ask-sources a:hover { color: #C4A484; }
+.ask-spinner { font-family: var(--mono); font-size: .8rem; color: #7E8584; padding: .5rem 0; }
+.ask-error { font-family: var(--mono); font-size: .8rem; color: #e57373; }
+
+/* ── Screenshot zoom / lightbox ─────────────────── */
+.zoomable-img { position: relative; display: block; line-height: 0; overflow: hidden; }
+.zoomable-img img { display: block; width: 100%; margin: 0; }
+.zoomable-img svg { display: block; }
+.zoom-trigger {
+  position: absolute; left: 16px; bottom: 16px;
+  width: 32px; height: 32px; border-radius: 50%;
+  background: #C4A484; border: 2px solid rgba(0,0,0,0.15);
+  color: #1D2322; display: flex; align-items: center; justify-content: center;
+  cursor: pointer; transition: background .15s, color .15s, box-shadow .15s;
+  box-shadow: 0 2px 10px rgba(0,0,0,.5);
+}
+.zoom-trigger:hover { background: #b8945e; color: #1D2322; }
+/* Override dark-mode wildcard rules that clear backgrounds inside cards/callouts */
+#jk-post .zoom-trigger,
+.post-body .zoomable-img .zoom-trigger { background: #C4A484 !important; color: #1D2322 !important; }
+.lightbox-overlay {
+  display: none; position: fixed; inset: 0; z-index: 1000;
+  background: rgba(0,0,0,.85);
+  align-items: center; justify-content: center;
+}
+.lightbox-overlay.open { display: flex; }
+.lightbox-img { width: 90vw; height: 85vh; border-radius: 4px; object-fit: contain; }
+.lightbox-svg { max-width: 90vw; max-height: 85vh; overflow: auto; background: #fff; border-radius: 4px; padding: 1.5rem; display: flex; }
+.lightbox-svg svg { display: block; }
+.lightbox-x {
+  position: absolute; top: 1.5rem; right: 1.75rem;
+  background: none; border: none; color: #fff; font-size: 2rem;
+  line-height: 1; cursor: pointer;
+}
+.lightbox-close {
+  position: absolute; bottom: 1.75rem; right: 1.75rem;
+  background: #C4A484; color: #11140F; border: none;
+  padding: .5rem 1.25rem; border-radius: 6px; font-weight: 600;
+  cursor: pointer;
+}
+
+/* ── NO-RESULTS counter ─────────────────────────── */
+.results-count {
+  font-size: .78rem;
+  color: var(--text-muted);
+  padding: .5rem 0 .5rem 2rem;
+  background: var(--surface);
+  border-bottom: 1px solid var(--border);
+}
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  font-size: .75rem;
+  color: var(--text-muted);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: .25rem .6rem;
+  margin: .4rem 0 0 2rem;
+  cursor: pointer;
+  transition: color .15s, border-color .15s;
+}
+/* --orange, not --accent-gold. That token is not defined in this stylesheet,
+   so this hover resolved to nothing and the button did not change on hover at
+   all. An undefined custom property makes the whole declaration invalid at
+   computed-value time rather than raising anything, which is why it sat here
+   looking correct. Found on 2026-09-08 while adding the subscribe card, which
+   had copied the same wrong name. */
+.sort-btn:hover { color: var(--orange); border-color: var(--orange); }
+.sort-icon { font-size: .85rem; }
+
+/* ── PAGINATION ─────────────────────────────────────
+   Real links, not JS: there is no sitemap.xml, so this index is the only path
+   a crawler has to older posts. blog.js hides the whole nav while a filter is
+   active, because filtering runs across every post rather than this page. */
+.pagination {
+  display: flex; align-items: center; flex-wrap: wrap; gap: .4rem;
+  margin: 2rem 0 1rem; padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+  font-size: .85rem;
+}
+/* 44x44 minimum, the same target the nav controls were given.
+   Measured before this at 29-33 wide by 36 tall -- a page number is one of the
+   smallest things on the page and one of the easiest to mis-tap, and a miss
+   does nothing, so it reads as an unresponsive control rather than a small one.
+   Unlike the nav bar this row is free to wrap, so width could grow honestly
+   instead of being bought with a pseudo-element. min-width, not width, so
+   "Older ->" keeps sizing to its text. */
+.pagination a { border: 1px solid var(--border); border-radius: 8px;
+  padding: .4rem .7rem; color: var(--text-muted); transition: all .15s;
+  min-width: 44px; min-height: 44px;
+  display: inline-flex; align-items: center; justify-content: center;
+  box-sizing: border-box; }
+.pagination a:hover { border-color: var(--orange); color: var(--orange); }
+/* Dark ink on gold, not white: white gives 2.3:1 on #C4A484. Same choice the
+   active filter pill already makes. */
+.pg-num.active { background: var(--orange); border-color: var(--orange);
+  color: #1D2322; font-weight: 600; }
+.pg-gap { color: var(--text-muted); padding: 0 .1rem; }
+.pg-of { margin-left: auto; color: var(--text-muted); font-size: .78rem; }
+@media (max-width: 640px) {
+  .pagination { font-size: .8rem; }
+  .pg-of { width: 100%; margin: .4rem 0 0; }
+}
+
+/* ── POSTS BY CLOUD ─────────────────────────────────
+   Reuses .sb-tag so blog.js's existing click handler filters the list, but
+   overrides the pill look: these are rows with a proportional bar, not tags.
+   The accent per row is the same colour the post cards already use, so the
+   widget and the cards cannot disagree about what "Azure" looks like. */
+.cloud-list { display: flex; flex-direction: column; gap: 2px; margin-bottom: 10px; }
+.cloud-row {
+  display: grid; grid-template-columns: 3.4rem 1fr auto; align-items: center;
+  gap: .6rem; padding: .3rem .4rem; border-radius: 6px;
+  border: 1px solid transparent; background: none;
+  font-size: 12px; color: var(--text); cursor: pointer;
+  transition: background .15s, border-color .15s;
+}
+.cloud-row:hover { background: var(--orange-bg); }
+.cloud-row.active { border-color: var(--orange); background: var(--orange-bg); }
+.cloud-name { font-weight: 500; }
+.cloud-bar { height: 6px; border-radius: 3px; background: var(--border); overflow: hidden; }
+/* --cloud-accent is already defined by .cloud-aws/.cloud-azure/.cloud-gcp,
+   which these rows carry, so read it rather than restating the hex. Copying
+   the values here would be a second place to update and a second chance to
+   disagree with the cards -- and it would miss the dark-mode variants. */
+/* min-width so a series with one post against AWS's seventy-seven still reads
+   as a bar rather than an empty track -- proportionally it is 1%. */
+.cloud-bar-fill { display: block; height: 100%; border-radius: 3px; min-width: 5px;
+  background: var(--cloud-accent, var(--orange)); }
+.cloud-count { font-variant-numeric: tabular-nums; color: var(--text-muted); font-size: 11px; }
+
+/* ── SERIES PROGRESS TABS ───────────────────────────
+   One card per cloud became one card with tabs. The active tab takes that
+   cloud's accent, so the dots, bar and "next" link below it all shift colour
+   together and the reader can see at a glance which series they are looking
+   at without reading the label. */
+.sp-tabs { display: flex; gap: 4px; margin-bottom: 11px; flex-wrap: wrap; }
+.sp-tab {
+  font: inherit; font-size: 11px; font-weight: 500;
+  padding: 3px 10px; border-radius: 20px; cursor: pointer;
+  border: 1px solid var(--border); background: transparent;
+  /* Not --text-muted: that measures 3.0:1 on the card, and these tabs are the
+     control that decides what the whole widget below them shows. Body colour
+     at 72% keeps them visibly secondary to the active tab while staying
+     readable. The year pills beneath are deliberately left dimmer -- they are
+     a refinement within a series, not the primary choice. */
+  color: var(--text); opacity: .72; transition: all .15s;
+}
+.sp-tab.active, .sp-tab:hover { opacity: 1; }
+.sp-tab:hover { border-color: var(--cloud-accent, var(--orange)); color: var(--cloud-accent, var(--orange)); }
+.sp-tab.active {
+  background: var(--cloud-accent, var(--orange));
+  border-color: var(--cloud-accent, var(--orange));
+  color: #1D2322; font-weight: 600;
+}
+
+/* ── SERIES PILLS, TINTED BY CLOUD ──────────────────
+   Only pills for a cloud series are tinted; topic pills (AWS, Terraform,
+   Kubernetes, Health…) stay neutral, which makes the difference between a
+   series and a tag visible — the row was previously one undifferentiated line
+   of grey.
+
+   Background tint rather than a left border: the pills are border-radius 20px,
+   so a 3px left edge renders as a thin curved sliver and reads as no change at
+   all. Measured on screen before choosing this.
+
+   The colour reinforces the label, never replaces it, so nothing is lost to a
+   reader who cannot separate the desaturated blue from the olive. Text
+   contrast on the tint measures 5.2–7.1 across both themes. */
+.filter-pill.cloud {
+  background: var(--cloud-accent-bg);
+  border-color: rgba(0, 0, 0, 0);
+  box-shadow: inset 0 0 0 1px var(--cloud-accent-bg);
+  color: var(--cloud-accent-dim);
+}
+.filter-pill.cloud:hover {
+  border-color: var(--cloud-accent);
+  color: var(--cloud-accent-dim);
+}
+/* `body.dark .filter-pill` is specificity (0,2,1) and beats `.filter-pill.cloud`
+   at (0,2,0), so without this the dark theme keeps --text-muted and the accent
+   survives only as a faint background wash. Matching the specificity restores
+   the text cue, using the lifted dim variants meant for dark backgrounds. */
+body.dark .filter-pill.cloud { color: var(--cloud-accent-dim); }
+/* A SELECTED CLOUD PILL FILLS WITH ITS OWN COLOUR, not the site orange.
+ *
+ * This reverses what used to be here. The old rule painted every active pill
+ * --orange "so which filter is on never competes with which cloud is this",
+ * which meant selecting Azure and GCP produced two identical tan pills and the
+ * colour you picked them by vanished at the moment you used it. The competition
+ * it was avoiding is not real: an active pill is filled and an inactive one is a
+ * pale wash of the same hue, so fill-vs-wash carries "selected" and hue carries
+ * "which cloud". Both cues survive.
+ *
+ * The fill is --cloud-accent-dim, NOT --cloud-accent. The raw accent fails AA as
+ * a solid fill at either ink: Azure #5B7B9A measures 3.61:1 against the dark ink
+ * and 4.10:1 against the light one, so there is no readable text colour for it.
+ * Six of the fourteen accents on this site have that problem. The dim variants
+ * are the text-strength version of each hue and already flip with the theme --
+ * dark in light mode, lifted in dark mode -- so the fill is legible in both and
+ * the ink simply inverts. Worst of the 28 resulting states is 5.55:1.
+ *
+ * The ink must be stated for both themes. `body.dark .filter-pill.cloud` is
+ * (0,3,1) and beats a bare .filter-pill.cloud.active at (0,3,0), which is how
+ * the previous version shipped pale tan text on a tan fill -- unreadable for
+ * AWS, and survived only because Azure's light-blue dim happened to contrast. */
+.filter-pill.cloud.active {
+  background: var(--cloud-accent-dim);
+  border-color: var(--cloud-accent-dim);
+  color: #F7F6F5;
+  box-shadow: none;
+}
+body.dark .filter-pill.cloud.active {
+  background: var(--cloud-accent-dim);
+  border-color: var(--cloud-accent-dim);
+  color: #1D2322;
+}
+
+/* ── OCCASION BANNER ────────────────────────────────
+   The banner is position:fixed at the top of the viewport and the nav is
+   sticky at top:0, so without an offset the banner would sit on top of the
+   nav. --occasion-banner-h is set by occasion-banner.js from the rendered
+   height rather than assumed, because the text wraps to two lines on a narrow
+   screen. It is unset when there is no occasion today, so the fallback of 0
+   is the normal case and costs nothing. */
+body { padding-top: var(--occasion-banner-h, 0px); }
+.nav { top: var(--occasion-banner-h, 0px); }
+
+/* ── TOPIC ACCENTS ──────────────────────────────────
+   The non-cloud labels, in the same warm desaturated register as the three
+   cloud accents so the whole set reads as one palette. Clay, plum, teal-grey,
+   rose, lavender, sage, sand — none of them a brand colour, all pulled toward
+   the tan the site is built around.
+
+   Topics are deliberately tinted more softly than series (a hairline rule and
+   accent text, no filled background). Tinting everything at equal weight would
+   erase the one thing that currently separates "a series" from "a tag" in the
+   filter row. */
+.topic-tf30      { --topic-accent: #9B6A5C; --topic-dim: #6E463B; }
+.topic-terraform { --topic-accent: #8A6E8F; --topic-dim: #5E4763; }
+.topic-gitops    { --topic-accent: #6E8B8B; --topic-dim: #45605F; }
+.topic-ai        { --topic-accent: #A87C8A; --topic-dim: #77505C; }
+.topic-career    { --topic-accent: #8A7CA8; --topic-dim: #5B5077; }
+.topic-health    { --topic-accent: #7F9B7E; --topic-dim: #4F6A4E; }
+.topic-life      { --topic-accent: #B08A6B; --topic-dim: #7A5B42; }
+.topic-obs       { --topic-accent: #5E9E99; --topic-dim: #38615E; }
+/* Lifted for the dark theme, exactly as the cloud accents are: same hue,
+   raised until it reads on a dark card rather than a second palette. */
+body.dark .topic-tf30      { --topic-dim: #D6A899; }
+body.dark .topic-terraform { --topic-dim: #C4AAC8; }
+body.dark .topic-gitops    { --topic-dim: #A6C4C4; }
+body.dark .topic-ai        { --topic-dim: #DCB4C0; }
+body.dark .topic-career    { --topic-dim: #C0B4DC; }
+body.dark .topic-health    { --topic-dim: #B4CFB3; }
+body.dark .topic-life      { --topic-dim: #DCBFA0; }
+body.dark .topic-obs       { --topic-dim: #A8D4D0; }
+
+/* Cards: a hairline left rule, thinner than the 3px the cloud series get. */
+.post-card.topic { border-left: 2px solid var(--topic-accent); }
+.post-card.topic .tag-badge { color: var(--topic-dim); }
+
+/* Pills: accent text and border, no filled background -- that fill is what
+   marks a series. */
+.filter-pill.topic { border-color: var(--topic-accent); color: var(--topic-dim); }
+body.dark .filter-pill.topic { color: var(--topic-dim); }
+.filter-pill.topic:hover { border-color: var(--topic-accent); color: var(--topic-dim); }
+/* Selected topic pills fill with their own hue too, same reasoning and same
+   --topic-dim fill as the cloud pills above. A topic is unfilled when idle and
+   filled when selected, which is the treatment distinction this file draws
+   between a tag and a series -- so a selected TAG and an idle SERIES can both be
+   filled. They are still told apart by which one carries the darker,
+   text-strength fill: a series wash is --cloud-accent-bg at 14-16% alpha, an
+   active pill is the solid dim.
+
+   Both themes need the ink stated. `body.dark .filter-pill.topic` is (0,3,1) and
+   beats a bare .filter-pill.topic.active at (0,3,0) -- the trap that previously
+   left pale accent text sitting on the orange fill. Both halves need the
+   exception, not just whichever happened to be selected when it was noticed. */
+.filter-pill.topic.active {
+  background: var(--topic-dim);
+  border-color: var(--topic-dim);
+  color: #F7F6F5;
+}
+body.dark .filter-pill.topic.active {
+  background: var(--topic-dim);
+  border-color: var(--topic-dim);
+  color: #1D2322;
+}
+
+/* The bare AWS / Azure / GCP tags: the cloud hues again, so a cloud reads the
+   same wherever it appears, in the topic treatment so the row still separates
+   a series from a tag.
+ *
+ * The dim values here MUST equal --cloud-accent-dim for the same cloud, and for
+ * a while two of them did not: AWS was #7A5C3E against the cloud pills' #705539,
+ * and GCP was #5C6839 against #515C32. Azure matched by luck. While both were
+ * only text on a pale wash the ~3 deltaE gap was invisible; filling the selected
+ * pill made one cloud show two different browns side by side, which is exactly
+ * what "a cloud reads the same wherever it appears" forbids.
+ *
+ * Aligning them improves contrast rather than trading it away, because the cloud
+ * values are the darker pair: AWS idle text goes 4.90 -> 5.52 on the lightest
+ * card, GCP 4.81 -> 5.74. The dark-mode dims were already identical.
+ *
+ * If a cloud accent ever changes, change it in BOTH places. */
+.topic-aws   { --topic-accent: #C4A484; --topic-dim: #705539; }
+.topic-azure { --topic-accent: #5B7B9A; --topic-dim: #3C5570; }
+.topic-gcp   { --topic-accent: #8A9A5B; --topic-dim: #515C32; }
+body.dark .topic-aws   { --topic-dim: #D6B896; }
+body.dark .topic-azure { --topic-dim: #9DB6CE; }
+body.dark .topic-gcp   { --topic-dim: #BCC98E; }
+
+/* Databases & Ops — the pre-cloud DBA writing. Slate blue-grey: it reads as
+   infrastructure rather than joining the warm topic family, which is honest
+   about it being a different era of the blog. */
+.topic-db { --topic-accent: #6F7E93; --topic-dim: #47536A; }
+body.dark .topic-db { --topic-dim: #A7B4C6; }
+
+/* Post actions: "Read this with AI" and "Save as PDF" -----------------------
+   Text, not buttons. Same size and colour as the date line under the title, so
+   it adds a row of prose rather than a widget -- four coloured vendor logos
+   would be the loudest thing on a page of warm greys, which is the same reason
+   the GCP accent is olive rather than Google's four-colour mark. */
+.pa-line {
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.9;
+  margin: 30px 0 6px;
+}
+/* At the top it sits between the meta line and the first paragraph, so it needs
+   to read as part of the header block rather than as the start of the body:
+   tighter above, and enough space below that it does not crowd the opening. */
+.pa-line.pa-top { margin: 10px 0 26px; }
+.pa-line .pa-right { float: right; }
+.pa-line button,
+.pa-line a {
+  font: inherit;
+  color: var(--text-muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: none;
+  border-bottom: 1px solid transparent;
+}
+.pa-line button:hover, .pa-line a:hover,
+.pa-line button:focus-visible, .pa-line a:focus-visible {
+  color: var(--orange-dim);
+  border-bottom-color: var(--orange);
+}
+
+.pa-menu { position: relative; display: inline-block; }
+.pa-pop {
+  position: absolute;
+  left: 0;
+  top: calc(100% + 8px);
+  min-width: 160px;
+  z-index: 20;
+  display: none;
+  padding: 5px;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  background: var(--surface);
+  box-shadow: 0 6px 22px rgba(0, 0, 0, 0.10);
+}
+.pa-menu.open .pa-pop { display: block; }
+.pa-pop a,
+.pa-pop button {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 7px 10px;
+  border-radius: 5px;
+  border-bottom: 0;
+  color: var(--text);
+}
+.pa-pop a:hover, .pa-pop button:hover,
+.pa-pop a:focus-visible, .pa-pop button:focus-visible {
+  color: var(--orange-dim);
+  background: var(--orange-bg);
+  border-bottom: 0;
+}
+
+/* Print, i.e. "Save as PDF" ------------------------------------------------
+   The site had NO print rules at all, so Ctrl+P printed the nav, the sidebar,
+   the filter pills and the whole Disqus thread alongside the post. Everything
+   below is about producing a document rather than a screenshot of a web page. */
+@media print {
+  /* Page furniture: none of it means anything on paper. */
+  /* Read off the live DOM, not guessed. Three of these were wrong on the
+     first pass -- .back-to-top does not exist, the class is .back-top -- and a
+     print rule that names a class nobody uses fails silently: the element just
+     prints. The overlays matter because they are fixed-position and can paint
+     over the first page. */
+  header, nav, footer,
+  .nav-spacer, .mobile-menu, .post-search-bar, .post-nav,
+  /* Both forms: the element on the page is id="occasion-banner", and it is
+     position:fixed -- on a day the banner is populated it would paint over
+     the first printed page. The class form is kept in case it is used
+     elsewhere. */
+  .pa-line, #disqus_thread, .occasion-banner, #occasion-banner,
+  .post-sidebar, .sidebar, .search-widget,
+  .back-top, .fb-btn, .fb-overlay,
+  .ask-launcher, .ask-overlay, .lightbox-overlay,
+  iframe {
+    display: none !important;
+  }
+
+  /* One column. The layout is a grid on screen and the sidebar is gone. */
+  .post-page-layout { display: block !important; max-width: none !important; }
+
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11.5pt;
+  }
+
+  /* A printed link is dead text unless it says where it goes. Skipped for
+     in-page anchors and for links whose text is already the URL. */
+  .post-body a[href^="http"]::after {
+    content: " (" attr(href) ")";
+    font-size: 9pt;
+    color: #444;
+    word-break: break-all;
+  }
+
+  /* Things that must not be split across a page break. A table cut in half
+     loses its header; a code block cut in half loses its meaning. */
+  pre, table, figure, .table-scroll, img, svg {
+    break-inside: avoid;
+    page-break-inside: avoid;
+  }
+  h1, h2, h3 { break-after: avoid; page-break-after: avoid; }
+
+  /* Diagrams are SVG referenced with <img> and are sized as a share of the
+     column, which is the screen column. Bound them to the printed one. */
+  .post-body img, .post-body svg { max-width: 100% !important; height: auto; }
+}
+
+/* Touch targets. Measured on the live site at 375px: the trigger was 115x25 and
+   Save as PDF 72x25, against a 44px minimum on iOS and 48px on Android -- small
+   enough to miss with a thumb, which on a row whose whole job is one tap is the
+   difference between a feature and an annoyance.
+   
+   Padding expands the hit area and a matching negative margin cancels the
+   layout shift, so the row looks identical and only the target grows. The hover
+   indicator moves from border-bottom to text-decoration because a border would
+   otherwise render at the bottom of the padding box, a centimetre under the
+   words it belongs to.
+   
+   pointer: coarse rather than a width query -- this is about fingers, not screen
+   size, and a touchscreen laptop deserves the same treatment. */
+@media (pointer: coarse) {
+  .pa-line a,
+  .pa-line button {
+    padding: 11px 6px;
+    margin: -11px -6px;
+    border-bottom: 0;
+  }
+  .pa-line a:hover, .pa-line button:hover,
+  .pa-line a:focus-visible, .pa-line button:focus-visible {
+    border-bottom: 0;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+  /* Inside the popup the items are already block-level, so they only need
+     height -- no negative margin, and no layout to preserve. */
+  .pa-pop a,
+  .pa-pop button {
+    padding: 13px 12px;
+    margin: 0;
+  }
+}
+
+/* ── Reading a post on a phone ──
+   Measured on the live site at a 386px viewport, on an arch-series page
+   (#jk-post), which is full-bleed in a way the sync-built .post-body pages are
+   not. Three things were wrong. All three fixes are inside this one mobile
+   query, so nothing here can change a desktop width.
+
+   1. A long inline identifier does not break. Azure resource-provider paths
+      run past the viewport -- Microsoft.Resources/subscriptions/resourceGroups
+      measured 388px against a 386px screen -- and because the page itself does
+      not scroll horizontally, the tail is simply unreachable. overflow-wrap
+      rather than word-break: only a token that cannot fit is broken, and
+      ordinary prose still wraps on spaces. Measured again after: 334px.
+
+   2. REVERTED 2026-08-29, by request. This block used to carry
+      `.fb-btn { top: auto; bottom: 5.5rem; transform: none; }`, moving the
+      star chip into the bottom-right stack with the other two floating
+      controls on phones.
+
+      The reason it was added still stands and is worth knowing before anyone
+      re-adds it: at top:50% the chip covers the right ~26px of the reading
+      column on an arch page at this width. The note on the .fb-btn rule says
+      it was verified to sit over card padding rather than text, and on a
+      .post-body page it does -- but an arch page has no card padding here, so
+      it overlaps at every scroll position, and it is what visually truncated
+      the identifier in (1).
+
+      That was traded away deliberately: the star belongs where readers expect
+      it, and moving a familiar control to fix a 26px overlap is the worse of
+      the two. Fix the overlap by insetting the reading column or the chip if
+      it becomes a problem -- not by relocating the chip.
+
+   3. The diagram lightbox does not magnify on a phone. Tapping .zoom-trigger
+      opens .lightbox-img at 90vw by 85vh with object-fit: contain, so an
+      860px-wide house diagram is fitted to ~347px -- the width it already had
+      inline. The reader taps a zoom control and gets the same thumbnail back.
+      Note this is only true of the <img> path: .lightbox-svg, used for inline
+      SVG, already sets overflow: auto and does magnify.
+
+      So on a narrow screen the overlay scrolls and the image renders at its
+      natural size, which is what makes the 8.5-10px labels legible. The two
+      close controls switch to fixed so they stay reachable once the overlay
+      is scrolled; the overlay is itself fixed to the viewport, so they land in
+      the same place they occupied before.
+
+   4. Inline <code> inside a table does not wrap. Rule (1) gives inline code
+      overflow-wrap: anywhere, which is right in prose and wrong in a table
+      cell: inline code carries a border, a background and padding, and a
+      browser paints all three PER LINE BOX. So a wrapped code span renders as
+      two or three stacked boxes with gaps between them, which reads as
+      separate fragments rather than one string. Seen on az-026, where
+      [for item in items(object): ...] broke into three boxes on a 390px
+      screen.
+
+      Fixed by dropping the box, not by stopping the wrap. white-space: nowrap
+      was tried first and made it worse: the table then exceeded the viewport,
+      so a three-column table had to be swiped sideways AND its prose column
+      was squeezed narrow enough to stretch rows to most of a screen height.
+      Reverted the same morning it shipped.
+
+      What is left is the string wrapping as ordinary text, in the mono font
+      and the accent colour, with no border or background to fragment. Nothing
+      about the layout changes, so no scroll and no tall rows.
+
+      Scoped to table cells on purpose. In prose the box is worth keeping --
+      there is room for it, and it marks an identifier inside a sentence. In a
+      narrow table cell there is no room, and the box is the whole problem. */
+@media (max-width: 640px) {
+  .post-body :not(pre) > code,
+  #jk-post code { overflow-wrap: anywhere; }
+
+  .post-body td :not(pre) > code, .post-body th :not(pre) > code,
+  #jk-post td code, #jk-post th code {
+    background: none; border: 0; padding: 0; }
+
+  /* nowrap makes the code column unshrinkable, and a table still tries to fit
+     its container -- so the browser takes the width back out of the OTHER
+     columns. On gcp-025 that turned the "good reason" column into a ladder one
+     word wide, running off the right edge, which is harder to read than the
+     stacked boxes the nowrap rule was added to fix.
+
+     The scroll container exists precisely so a table may be wider than the
+     screen. Give the table a floor and it scrolls as a unit instead of being
+     compressed into one. Both wrapper forms are in use across the series --
+     182 posts carry .table-scroll and 72 an inline overflow-x -- so both are
+     matched here rather than migrating the older ones. */
+  .table-scroll > table,
+  div[style*="overflow-x"] > table { min-width: 32rem; }
+  .table-scroll th, .table-scroll td,
+  div[style*="overflow-x"] th, div[style*="overflow-x"] td { min-width: 9.5rem; }
+
+  /* ...except the four-column validation table the lab series carries.
+     Four cells at 9.5rem is 38rem, so on a 390px phone the STATUS column -
+     the one that says Pass or Fail - sat entirely off-screen.
+
+     The first attempt at this forced table-layout:fixed with stated column
+     proportions. It "fit" and it was unreadable: 30%-of-390px columns shred
+     prose into EXPEC/TED and princi-/pals. Fitting is not reading, and a
+     measurement that only asks whether the Status cell is on screen will
+     happily pass a table nobody can use.
+
+     So on a phone the table stops being a table. Each row becomes a card:
+     the test as a heading, then the other cells on their own labelled lines.
+     Labels come from data-label, written into the posts by
+     scripts/label_table_cells.py. */
+  @media (max-width: 640px) {
+    .table-scroll:has(table th:nth-child(4)) { overflow-x: visible; }
+    .table-scroll > table:has(th:nth-child(4)) { min-width: 0; width: 100%; }
+    .table-scroll > table:has(th:nth-child(4)) thead { position: absolute; left: -9999px; }
+    .table-scroll > table:has(th:nth-child(4)) tr {
+      display: block; padding: 12px 2px 14px;
+      border-bottom: 1px solid rgba(128,128,128,.28); }
+    .table-scroll > table:has(th:nth-child(4)) :is(td, th) {
+      display: block; min-width: 0; border: 0;
+      padding: 2px 0; text-align: left; }
+    .table-scroll > table:has(th:nth-child(4)) td:first-child {
+      font-weight: 600; font-size: 1.02em; padding-bottom: 6px; }
+    .table-scroll > table:has(th:nth-child(4)) td[data-label]:not(:first-child)::before {
+      content: attr(data-label) ": ";
+      font-weight: 600; opacity: .72; }
+  }
+
+  .lightbox-overlay.open {
+    align-items: flex-start;
+    justify-content: flex-start;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: 3.5rem 0 5rem;
+  }
+  /* width: auto is not enough on its own. A house diagram is an SVG whose own
+     root style is width:100%, so it has no intrinsic pixel width -- the
+     browser resolves the percentage against the overlay and hands back the
+     screen width again, which is the bug rather than the fix. A raster
+     screenshot does have an intrinsic width, so auto is right for those and
+     only the SVGs need the house canvas width stated. Attribute selector
+     rather than a blanket floor: a floor would upscale a small screenshot. */
+  .lightbox-img {
+    width: auto;
+    height: auto;
+    max-width: none;
+    max-height: none;
+    border-radius: 0;
+  }
+  /* min-width, not width. Width alone loses to the replaced element's own
+     intrinsic sizing here; min-width is the lever that actually holds an
+     <img> open at a stated size, and it was measured doing so. */
+  .lightbox-img[src$=".svg"] { width: 860px; min-width: 860px; }
+  .lightbox-x,
+  .lightbox-close { position: fixed; }
+}
+
+/* Follow-on from a weekly roundup to the announcement browser. Styled like a
+   callout rather than a card: it is a continuation of the post's argument, not
+   an advert sitting beside it. */
+.wn-followon {
+  margin: 2.25rem 0 0; padding: 1.15rem 1.3rem;
+  border: 1px solid var(--border); border-left: 3px solid var(--orange);
+  border-radius: 6px; background: var(--card-bg);
+}
+.wn-followon-title { font-weight: 600; font-size: .95rem; margin-bottom: .35rem; }
+.wn-followon p { font-size: .86rem; line-height: 1.65; color: var(--text-muted);
+  margin: 0 0 .9rem; }
+/* The inline link is the ONLY thing on the site that reaches /intelligence/,
+   which was otherwise orphaned. Inheriting the muted paragraph colour made it
+   indistinguishable from the prose around it, so it needed saying explicitly. */
+.wn-followon p a { color: var(--orange); text-decoration: underline;
+  text-underline-offset: 2px; }
+.wn-followon p a:hover { text-decoration-thickness: 2px; }
+.wn-followon-btn { display: inline-block; font-size: .82rem; font-weight: 500;
+  padding: .4rem 1rem; border: 1px solid var(--border); border-radius: 4px;
+  text-decoration: none; color: var(--text); transition: all .15s; }
+.wn-followon-btn:hover { border-color: var(--orange); color: var(--orange); }
+
+/* A news crawl for the announcement browser -- see the note in sync_blog.py.
+   Shown at EVERY width. It was phones-only at first because a sidebar card
+   covered desktop, but that card sat 3.1 screens down inside a column while
+   this sits above the first post, so the crawl supersedes it rather than
+   duplicating it and the sidebar copy has been removed. */
+.wn-ticker { display: flex; }
+@media (min-width: 0px) {
+  .wn-ticker {
+    display: flex; align-items: stretch; gap: 0;
+    margin: 0 0 1rem; border: 1px solid var(--border);
+    border-radius: 6px; overflow: hidden; background: var(--card-bg);
+  }
+  .wn-ticker-label {
+    flex: 0 0 auto; display: flex; align-items: center;
+    padding: .5rem .6rem; font-size: .66rem; font-weight: 700;
+    letter-spacing: .06em; text-transform: uppercase;
+    color: var(--orange); text-decoration: none;
+    border-right: 1px solid var(--border); white-space: nowrap;
+  }
+  /* The window clips; the track moves. Keeping those on separate elements is
+     what allows the track to be twice the content width without the section
+     itself becoming twice as wide. */
+  .wn-ticker-window { flex: 1 1 auto; overflow: hidden; position: relative; }
+  /* Held still until the ticker is actually on screen.
+     The section is hidden until its data arrives, but a CSS animation runs
+     whether its element is visible or not -- so the track had already crawled
+     for however long the fetch took, and the first thing revealed was a
+     sentence chopped mid-word: "...m Gemini programmatically by using the
+     Policy Assi". Reported as random characters on the blog, and it is: a
+     word fragment is what a crawl looks like when you join it late.
+     JS adds .is-ready in the same breath as it unhides the box. */
+  .wn-ticker-track {
+    display: inline-flex; align-items: center; white-space: nowrap;
+    animation: wn-crawl 60s linear infinite;
+    animation-play-state: paused;
+    will-change: transform;
+  }
+  .wn-ticker.is-ready .wn-ticker-track { animation-play-state: running; }
+  /* Pause on hover ONLY where hover is a real thing. On a touch screen a tap
+     leaves the element in :hover, so tapping a headline froze the crawl until
+     the page was reloaded -- the reader's tap looked like it had broken it.
+     Keyboard focus still pauses, because someone tabbing through needs the
+     text to hold still; the stale-focus case is cleared in JS on pageshow. */
+  @media (hover: hover) and (pointer: fine) {
+    .wn-ticker:hover .wn-ticker-track { animation-play-state: paused; }
+  }
+  .wn-ticker:focus-within .wn-ticker-track { animation-play-state: paused; }
+  /* -50% exactly, because the content is rendered twice. */
+  @keyframes wn-crawl {
+    from { transform: translateX(0); }
+    to   { transform: translateX(-50%); }
+  }
+  .wn-tick {
+    display: inline-flex; align-items: center; gap: .4rem;
+    padding: .5rem .9rem .5rem 0; text-decoration: none;
+  }
+  .wn-tick-chip {
+    font-family: var(--font-mono); font-size: .56rem; letter-spacing: .06em;
+    text-transform: uppercase; padding: .1rem .34rem; border-radius: 3px;
+  }
+  .wn-tick-chip.aws   { background: rgba(196,164,132,.18); color: #C4A484; }
+  .wn-tick-chip.azure { background: rgba(91,123,154,.2);  color: #5B7B9A; }
+  .wn-tick-chip.gcp   { background: rgba(138,154,91,.2);  color: #8A9A5B; }
+  .wn-tick-text { font-size: .78rem; color: var(--text); }
+
+  /* Motion nobody asked for is an accessibility problem, not a taste one. With
+     reduced motion the crawl stops and the row becomes an ordinary scroller,
+     so the same content is still reachable. */
+  @media (prefers-reduced-motion: reduce) {
+    /* Honouring Reduce Motion is not optional, but the first version of this
+       fallback merely stopped the crawl -- leaving a strip of two headlines
+       that could be swiped with nothing on screen saying so. It read as a
+       broken ticker rather than a list, which is exactly how it was reported
+       from an iPad. The fade at the right edge is the affordance the motion
+       used to be, and the label gains a chevron since nothing is moving. */
+    .wn-ticker-track { animation: none; }
+    .wn-ticker-window {
+      overflow-x: auto; scrollbar-width: none;
+      -webkit-mask-image: linear-gradient(to right, #000 82%, transparent 100%);
+      mask-image: linear-gradient(to right, #000 82%, transparent 100%);
+    }
+    .wn-ticker-window::-webkit-scrollbar { display: none; }
+    .wn-ticker-label::after { content: " A"; opacity: .7; }
+  }
+}
+
+/* Very small phones. The bar carries more here than on the intelligence pages
+   -- three links plus the instrument, the palette mark AND the theme glyph --
+   so it needs a harder squeeze than they do: measured 357px inside a 320
+   viewport before this. The icons shrink rather than any of them being dropped,
+   because each is a control someone might want. */
+@media (max-width: 360px) {
+  .nav { padding: 0 .6rem; gap: .35rem; }
+  .nav-links { gap: .45rem; }
+  .nav-links a { font-size: 11.5px; }
+  .theme-toggle, .audio-toggle, .pal-nav-btn { width: 26px; height: 26px; }
+  .audio-toggle, #theme-icon-moon { font-size: .82rem; }
+}
+
+/* ── Tap targets in the nav ───────────────────────────────────────────────
+   Reported as: the instrument icon needs two or three taps on a phone.
+   Nothing overlaps it -- elementFromPoint returns the button itself -- it is
+   simply small. Measured at 390px: every control 32x32, and the text links
+   15-17px TALL, against the 44px that iOS and Android both recommend.
+
+   Width is the constraint, not height: the bar is 64px tall and the whole row
+   already comes to 310px inside a 320 viewport, so the icons cannot simply grow
+   without pushing it off the screen. Height is free, and a vertical miss on a
+   thin control is at least as common as a horizontal one -- so the boxes become
+   44px tall while keeping their width, and the links get vertical padding to
+   match. The glyphs are centred, so nothing moves visually. */
+.nav .theme-toggle,
+.nav .audio-toggle,
+.nav .pal-nav-btn { height: 44px; }
+.nav-links a { display: inline-flex; align-items: center; height: 44px; }
+
+/* Width is bought with a pseudo-element rather than by growing the box, since
+   the row has only 10-14px of slack. Each control claims half the gap to its
+   neighbours -- measured at 6px between icons on a 320 screen and 12px on a 390
+   -- so the hit areas meet without overlapping, and no tap can land on the
+   wrong control. Layout is untouched: the extension is absolutely positioned. */
+.nav .theme-toggle,
+.nav .audio-toggle,
+.nav .pal-nav-btn { position: relative; }
+.nav .theme-toggle::after,
+.nav .audio-toggle::after,
+.nav .pal-nav-btn::after {
+  content: ''; position: absolute; top: 0; bottom: 0; left: -6px; right: -6px;
+}
+
+@media (max-width: 360px) {
+  /* The 26px squeeze was width-driven; the height never needed to shrink. */
+  .nav .theme-toggle,
+  .nav .audio-toggle,
+  .nav .pal-nav-btn { height: 44px; }
+  /* Gaps halve here, so the claim halves with them. */
+  .nav .theme-toggle::after,
+  .nav .audio-toggle::after,
+  .nav .pal-nav-btn::after { left: -3px; right: -3px; }
+}
+
+/* ── Subscribe card ─────────────────────────────────────────────────────
+   Sits at the top of the blog sidebar. It reuses .sidebar-card so it reads
+   as part of the furniture rather than as an ad, which is the whole reason
+   it is a card and not a banner. */
+.subscribe-card .sub-blurb {
+  font-size: .78rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin: -.4rem 0 .85rem;
+}
+
+.sub-form {
+  display: flex;
+  flex-direction: column;
+  gap: .5rem;
+}
+
+.sub-input {
+  width: 100%;
+  min-width: 0;                 /* a flex/grid child will not shrink below its
+                                   content without this, and an email input's
+                                   default size is 20 characters -- enough to
+                                   push the card wider than the sidebar */
+  padding: .6rem .7rem;
+  font: inherit;
+  font-size: .82rem;
+  color: var(--text);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: border-color .15s;
+}
+.sub-input::placeholder { color: var(--text-muted); opacity: .7; }
+.sub-input:focus {
+  outline: none;
+  border-color: var(--orange);
+}
+
+.sub-btn {
+  padding: .6rem .9rem;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 600;
+  color: #1D2322;
+  background: var(--orange);
+  border: 1px solid var(--orange);
+  border-radius: var(--radius);
+  cursor: pointer;
+  min-height: 44px;             /* tap target; the input above is already 44 */
+  transition: filter .15s;
+}
+.sub-btn:hover { filter: brightness(1.07); }
+.sub-btn:disabled { opacity: .55; cursor: default; }
+
+.sub-msg {
+  font-size: .74rem;
+  line-height: 1.45;
+  margin-top: .55rem;
+  display: none;
+}
+.sub-msg.show { display: block; }
+.sub-msg.ok   { color: var(--orange); }
+.sub-msg.err  { color: #C87B6E; }
+
+/* Visually hidden but still announced. The input has a placeholder, which is
+   not a label -- screen readers get nothing useful from it once typing
+   starts. */
+.sr-only {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Side by side once there is room for it. Below this the stacked form is
+   easier to hit and does not squeeze the input to nothing. */
+@media (min-width: 1100px) {
+  .sub-form { flex-direction: row; }
+  .sub-form .sub-input { flex: 1 1 auto; }
+  .sub-form .sub-btn   { flex: 0 0 auto; }
+}
+
+/* The same card at the foot of a post. It is not in a sidebar there, so it
+   needs its own width and breathing room -- without a max-width it would run
+   the full measure of the article and read as a form the reader has to fill
+   in rather than an offer they can take. */
+.subscribe-inline {
+  display: block;
+  max-width: 42rem;
+  margin: 2.5rem auto 0;
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+}
+
+/* ── Where the subscribe card sits ──────────────────────────────────────
+   It is a direct child of .layout rather than of .sidebar, so grid can put
+   it in a different place at each width without a second copy in the DOM.
+   Two copies would mean two elements sharing id="sub-form", which is invalid
+   and would leave one of the forms unenhanced by blog.js.
+
+   Desktop: top of the right-hand column, above the cloud and service cards.
+   The main column spans both rows so the posts still run the full height.
+
+   Mobile: FIRST, above the post list. The sidebar stacks under main at this
+   width, which put the card 7,271px down a 10,927px page -- eight screens
+   below the fold, past twenty post cards. Nobody scrolls that far to find a
+   signup, so at that width it is worth the space above the posts. */
+/* The right-hand rail.
+   The subscribe card and the sidebar live inside a wrapper on desktop, and the
+   wrapper disappears on mobile via display:contents so its children become
+   grid items of .layout again and `order` can lift the subscribe card above
+   the post list.
+
+   The wrapper exists because the previous approach -- three grid children with
+   the main column spanning two rows -- had the main column push its excess
+   height into row 1 whenever it was taller than the sidebar. Row 1 grew from
+   the 282px the subscribe card needs to 1,369px, opening a 1,120px hole above
+   the cloud-status card. Sizing row 1 min-content does not help: a spanning
+   item still contributes to every track it spans.
+
+   It was invisible at 1280px and wider, where the sidebar is the taller of the
+   two and there is no excess to spill -- so it only appeared on a phone in
+   desktop mode, at around 900-1000px. */
+@media (min-width: 901px) {
+  .rail {
+    grid-column: 2;
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    align-self: start;
+  }
+}
+@media (max-width: 900px) {
+  .rail { display: contents; }
+  /* Both of these are time-sensitive, so both go above the post list. The
+     cloud-status card was 8.4 screens down a phone page -- below all twenty
+     post cards -- which is the same place the subscribe card was before it
+     was hoisted, and just as useless there: nobody scrolls past twenty posts
+     to find out whether AWS is up.
+
+     The remaining sidebar cards -- posts by cloud, services -- are reference
+     material a reader goes looking for, so they stay where they are. */
+  .cloud-status-card { order: -2; margin-bottom: .25rem; }
+  .subscribe-card    { order: -1; margin-bottom: .25rem; }
+}
+
+/* ── Cloud status strip, blog sidebar ───────────────────────────────────
+   A pointer, not a readout. The blog index is rebuilt on publish; the status
+   page refreshes every 15 minutes. So this says what was true at build time
+   and links to the page that is actually current -- claiming otherwise would
+   be the same false-liveness the status page is built to avoid. */
+.cloud-status-card .cs-row {
+  display: flex;
+  align-items: center;
+  gap: .5rem;
+  padding: .3rem 0;
+  font-size: .82rem;
+}
+.cloud-status-card .cs-dot {
+  width: 8px; height: 8px; border-radius: 50%;
+  flex-shrink: 0;
+}
+/* Three states, matching the status page. "Could not check" must never be
+   drawn the same as "operational". */
+.cloud-status-card .cs-dot.ok  { background: #7FA37A; }
+.cloud-status-card .cs-dot.bad { background: #C87B6E; }
+.cloud-status-card .cs-dot.err { background: #D4A05A; }
+.cloud-status-card .cs-n { font-weight: 600; min-width: 3.4rem; }
+.cloud-status-card .cs-v { color: var(--text-muted); margin-left: auto; }
+
+/* Android Chrome paints a translucent blue rectangle over anything tappable
+   while a finger is down. Nothing on this site ever set
+   -webkit-tap-highlight-color, so that default applied to every card, nav
+   link and timeline cell -- a blue flash in a palette that has no blue in it.
+   Suppressed here, and replaced rather than simply removed: taking the
+   highlight away with nothing in its place makes a tap feel like it did not
+   register, which is a worse bug than the flash. */
+html{-webkit-tap-highlight-color:transparent}
+a:active,button:active{opacity:.72}
+
+/* Below 820px, the portfolio's breakpoint. Matching the number matters as
+   much as matching the value: a nav that reflows at 720 on one page and 820
+   on another shifts under a reader turning a phone sideways. */
+@media (max-width: 820px){
+  nav, .nav{padding:0 1rem}
+}
+
+/* ---------------------------------------------------------------------------
+   The pinned filters, on a tablet and below.
+
+   Measured on an iPad in Safari, scrolled into the cards: the nav is 64px and
+   the filter stack 254px, so 318px -- 29% of the screen -- stayed pinned while
+   reading, and the cards slid underneath it. Reported as "the page is breaking
+   from the header".
+
+   Sixteen topic chips is why. They fit one or two rows on a desktop and wrap to
+   three at 834px, so the block grows exactly where there is least room.
+
+   Each row is a single line that scrolls sideways instead of wrapping. The
+   filtering stays available while reading, which is the point of pinning it,
+   at roughly a third of the height. The fade on the right edge is there to say
+   the row continues -- a row that simply ends at the screen edge looks like all
+   there is.
+   --------------------------------------------------------------------------- */
+/* 1200px, not 1024px: an iPad in landscape is 1180px wide and was outside the
+   narrower query, which is the orientation this was reported from. Above this
+   the chips wrap as before -- sideways scrolling is natural with a thumb and
+   awkward with a mouse wheel, so the pattern earns its place on touch and not
+   beyond it. */
+@media (max-width: 1200px) {
+  .filter-stack .filters {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overflow-y: hidden;
+    /* A horizontal flick here stays here.
+       This row sits directly under the header, which is where a thumb lands
+       to start scrolling the page. Without this, a swipe that begins on the
+       chips and is even slightly sideways scrolls the row and then hands the
+       rest of the gesture to the page -- which is felt as the page taking off
+       and then settling, and is reported as scrolling by itself.
+       -webkit-overflow-scrolling: touch was here and is gone: iOS has had
+       momentum by default since 13, and the property puts the row on its own
+       scrolling layer with its own inertia, which is the thing being felt. */
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;                 /* Firefox */
+    padding-right: 2.5rem;                 /* room for the fade */
+    -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 2.25rem), transparent);
+    mask-image: linear-gradient(to right, #000 calc(100% - 2.25rem), transparent);
+  }
+  .filter-stack .filters::-webkit-scrollbar { display: none; }
+  /* A chip must not be squeezed to fit; it scrolls out of view instead. */
+  .filter-stack .filters > * { flex: 0 0 auto; }
+}
+
+/* Moved to the end of the file on purpose.
+   These were written beside the --acc-ink declaration near the top, where
+   they lost every time: the rules they have to beat are a thousand lines
+   below and carry the same specificity, and the later of two equal rules
+   wins. They measured as though they were not there, because they were
+   not, effectively. */
+/* The remaining light-mode failures that live on this page only. Values
+   computed against the background measured under each one. */
+/* Canonical per-cloud text colours -- see the note in site-footer.css. */
+body:not(.dark) .wn-tick-chip.aws   { color: #705539; }
+body:not(.dark) .wn-tick-chip.azure { color: #3C5570; }
+body:not(.dark) .wn-tick-chip.gcp   { color: #515C32; }
+body:not(.dark) .sidebar-card a div { color: #705D4B; }   /* 4.68:1 on #E4DED4 */
+body:not(.dark) .sidebar-card > div > a { color: #705D4B; }
+body:not(.dark) .sidebar-card .sidebar-title span { color: #76624F; }
+
+/* ---- the day row and its calendar --------------------------------------
+   Asked for: "I have to refresh and scroll to see what went out today."
+   Year and month existed; a day did not, so seven posts on a Saturday were
+   found by scrolling.
+
+   The calendar is deliberately small and quiet. It is a picker, not a
+   feature -- it sits under the month row, uses the same pill language, and
+   a day with nothing on it is plain text rather than a button, because a
+   control whose only outcome is an empty page is a control that lies.
+
+   Tokens are the ones the filter pills use: --orange, --text-muted, --ink,
+   --border. The first draft of this block invented --accent and --muted,
+   which do not exist on this site; a var() naming nothing makes the whole
+   declaration invalid, so every tint silently dropped and the calendar came
+   out as plain grey numbers that still looked deliberate. */
+/* The day row wraps where the other filter rows scroll. Under 1200px
+   `.filter-stack .filters` turns into a horizontal scroller, which is right
+   for a long line of chips and wrong for this row: the calendar is a 252px
+   block, so it sat on the same flex line as Today and Yesterday and hung
+   89px off the right of a 390px screen, reachable only by swiping.
+
+   Written at (0,3,0) to match that rule rather than relying on source order:
+   the first attempt was a bare `.day-filters`, which is (0,1,0), and lost to
+   `.filter-stack .filters` however late in the file it sat. It worked above
+   1200px and nowhere else, which is exactly the shape of bug that passes a
+   desktop check. */
+.filter-stack .filters.day-filters{align-items:flex-start;flex-wrap:wrap;
+  overflow-x:visible}
+.day-pills{display:flex;align-items:center;gap:.5rem;flex:0 0 100%;
+  flex-wrap:wrap}
+/* The month the calendar is showing, and the way out of it. Its own row so
+   the arrows sit over the grid they page rather than beside the pills. */
+.post-cal-head{display:flex;align-items:center;gap:.35rem;flex:0 0 100%;
+  max-width:252px;margin:.35rem 0 .1rem}
+.post-cal-month{flex:1;text-align:center;font-size:.72rem;letter-spacing:.04em;
+  color:var(--text-muted);font-family:var(--mono)}
+.post-cal-nav{width:22px;height:22px;line-height:1;padding:0;flex:none;
+  font:inherit;font-size:.95rem;color:var(--text-muted);background:none;
+  border:1px solid var(--border);border-radius:50%;cursor:pointer}
+.post-cal-nav:hover{color:var(--orange);border-color:var(--orange)}
+.day-filters .post-cal{flex:0 0 auto}
+.day-clear{opacity:.75}
+.post-cal{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;
+  width:100%;max-width:252px;margin:.15rem 0 0}
+.post-cal-h{font-family:var(--mono);font-size:.56rem;letter-spacing:.06em;
+  text-align:center;color:var(--text-muted);opacity:.7;padding-bottom:2px}
+.post-cal-d{font-family:var(--mono);font-size:.64rem;line-height:1;
+  text-align:center;padding:4px 0;border-radius:4px;border:1px solid transparent;
+  background:none;color:var(--text-muted);opacity:.45}
+.post-cal-pad{padding:4px 0}
+/* A day that has posts. The fill is the count, roughly: one to three is a
+   tint, four or more is stronger -- so the shape of a month reads before any
+   number does. */
+.post-cal-d.has{cursor:pointer;opacity:1;color:var(--text);
+  background:rgba(196,164,132,0.14);
+  border-color:rgba(196,164,132,0.28)}
+.post-cal-d.busy{background:rgba(196,164,132,0.30)}
+.post-cal-d.has:hover{border-color:var(--orange);color:var(--orange)}
+.post-cal-d.on{background:var(--orange);border-color:var(--orange);
+  color:var(--ink)}
+body.dark .post-cal-d.on{color:#1D2322}
+.post-cal-d.has:focus-visible{outline:2px solid var(--orange);outline-offset:1px}
+
+/* ── Observability Series components ──────────────────────────
+   Evidence-led posts: a verdict strip, captioned screenshots and a
+   diagram. Everything draws from the theme variables, so the day
+   palette rotation and the dark toggle reach it like any other post.
+   Scoped under .post-body so no other series can pick these up. */
+
+/* Captioned evidence. figure, so the caption is tied to the image for
+   assistive tech rather than being a paragraph that happens to follow. */
+.post-body .obs-fig{margin:1.7rem 0;padding:0}
+.post-body .obs-fig img{display:block;width:100%;height:auto;border-radius:8px;
+  border:1px solid var(--border);background:var(--surface);cursor:zoom-in}
+.post-body .obs-fig figcaption{margin-top:.5rem;font:400 12.5px/1.5 var(--font);
+  color:var(--text-muted);border-left:2px solid var(--orange);padding-left:.6rem}
+.post-body .obs-fig figcaption b{color:var(--text);font-weight:600}
+
+.post-body .obs-diagram{margin:1.8rem 0;padding:1.1rem;border:1px solid var(--border);
+  border-radius:10px;background:var(--surface)}
+.post-body .obs-diagram svg{display:block;width:100%;height:auto;max-width:none}
+.post-body .obs-diagcap{margin:.9rem 0 0;font:400 12.5px/1.6 var(--font);color:var(--text-muted);border-left:2px solid var(--orange);padding-left:.6rem}
+.post-body .obs-diagcap b{color:var(--text);font-weight:600}
+.post-body .obs-diagram .obs-warn{fill:#cc0c39}
+
+/* Settled cost, stated plainly rather than buried in prose. */
+
+body.dark .post-body .obs-fig img{border-color:var(--border);background:var(--card-bg)}
+body.dark .post-body .obs-fig figcaption{color:var(--text-muted)}
+body.dark .post-body .obs-diagram .obs-warn{fill:#F26A7F}
+
+/* The at-a-glance strip: challenge, services, outcome, before any prose. */
+.post-body .obs-brief{margin:1.6rem 0;padding:0;border:1px solid var(--border);
+  border-left:3px solid var(--orange);border-radius:8px;background:var(--surface);
+  overflow:hidden}
+.post-body .obs-brief > div{display:flex;gap:.9rem;padding:.6rem .9rem;
+  border-top:1px solid var(--border)}
+.post-body .obs-brief > div:first-child{border-top:0}
+.post-body .obs-brief dt{flex:0 0 104px;margin:0;font:600 11px/1.5 var(--font);
+  text-transform:uppercase;letter-spacing:.04em;color:var(--text-muted)}
+.post-body .obs-brief dd{margin:0;font:400 13.5px/1.55 var(--font);color:var(--text)}
+@media(max-width:560px){
+  .post-body .obs-brief > div{display:block}
+  .post-body .obs-brief dt{margin-bottom:.2rem}
+}
+body.dark .post-body .obs-brief{background:var(--card-bg);border-color:var(--border)}
+body.dark .post-body .obs-brief dd{color:var(--text)}
+
+/* .toc is styled light-only inside JK_POST_THEME_CSS, and the [class*=box] and
+   [class*=callout] catch-alls below do not match it, so in dark mode it stayed
+   a pale box with near-black text. This reaches every post that carries one. */
+body.dark .post-body .toc,
+body.dark #jk-post .toc{background:var(--card-bg) !important;
+  border-color:var(--border) !important;border-left-color:var(--orange) !important}
+body.dark .post-body .toc h3,
+body.dark #jk-post .toc h3{color:var(--text) !important}
+body.dark .post-body .toc li,
+body.dark #jk-post .toc li{color:var(--text) !important}
+body.dark .post-body .toc a,
+body.dark #jk-post .toc a{color:var(--orange) !important}
+
+
+/* The topic and year controls on /blog/.
+   Two selects on one line, replacing twenty-five pills across two rows that
+   scrolled sideways and showed about two of them on a phone. */
+.f-bar{display:flex;flex-wrap:wrap;gap:.5rem;align-items:center}
+.f-sel{display:inline-flex;align-items:center;gap:.35rem;min-width:0}
+.f-sel>span{font-size:.62rem;letter-spacing:.08em;text-transform:uppercase;
+  opacity:.55;white-space:nowrap}
+.f-sel select{font:inherit;font-size:.82rem;padding:.34rem 1.5rem .34rem .7rem;
+  border-radius:999px;cursor:pointer;border:1px solid var(--border);
+  background:var(--card-bg);color:inherit;max-width:14rem;
+  -webkit-appearance:none;-moz-appearance:none;appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='currentColor' stroke-width='1.6' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right .6rem center;
+  background-size:.55rem auto}
+.f-sel select option{background:var(--card-bg);color:inherit}
+@media (max-width:560px){
+  .f-sel>span{display:none}
+  .f-sel select{max-width:none;flex:1 1 auto}
+}
+
+/* Light-mode secondary labels on article cards, posts and sidebar widgets. */
+body:not(.dark) :is(.post-card .read-more, .post-header-meta .tag-badge,
+    .post-body .tag-badge, .svc-foot a, .sidebar-card [style*="color:var(--orange)"]) {
+  color: var(--acc-ink) !important;
+}
+body:not(.dark) :is(.svc-foot, .screenshot figcaption) {
+  color: #514E49;
+  opacity: 1;
+}
+body:not(.dark) :is(.post-tags .tag-badge, #jk-post #reference a,
+    .sidebar-card #sp-next, .sidebar-card [style*="color:var(--sp-accent"]) {
+  color: var(--acc-ink) !important;
+}
+body:not(.dark) #jk-post figure.screenshot figcaption { color: #514E49; }
+body:not(.dark) .sidebar-card [style*="color:#E24B4A"] { color: #A82928 !important; }
+body:not(.dark) #sf-list > a > div:first-child { color: var(--acc-ink) !important; }
+body:not(.dark) .f-sel > span { opacity: 1; color: #514E49; }
+/* The active feed uses an inline cloud-color fill and a bold label. */
+body:not(.dark) #sf-tabs button[style*="font-weight: 600"] { color: #000 !important; }
+
+/* Reserve the actions line until blog.js inserts it, and enough of the
+   open summary to keep the article below the fold during its request. */
+@media screen and (scripting: enabled) {
+  .post-header:has(> .post-info:last-child)::after {
+    content: "";
+    display: block;
+    height: calc(13px * 1.9 + 1px);
+    margin: 10px 0 26px;
+  }
+  .quick-summary-mount:empty {
+    min-height: 20rem;
+    margin: -1rem 0 2.5rem;
+  }
+  @media (max-width: 768px) {
+    .quick-summary-mount:empty { margin-top: -.75rem; }
+  }
+}
+
+/* Lab contents can be plain lists. Keep their text distinct from decorative
+   gold, including on pages with embedded article styles. */
+body:not(.dark) .post-body a[href^="#"]:not([role="button"]),
+body:not(.dark) .post-body #jk-post a[href^="#"]:not([role="button"]) {
+  color: var(--acc-ink, #6E5236) !important;
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: .15em;
+}

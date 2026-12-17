@@ -40,7 +40,7 @@ Then collect the evidence rather than reading it off a screen:
 
 ```
 python ../../scripts/collect_evidence.py <kind> --lab NN-<slug> ...
-python ../../scripts/collect_evidence.py --render evidence/*.json
+python ../../scripts/collect_evidence.py --render results/*.json
 ```
 
 ## Clean up

@@ -80,7 +80,7 @@ Four deliberate divergences, each because the upstream rule assumes AWS.
    | Clustering degraded | the same metrics, before and after |
    | Credits burned | `WAREHOUSE_METERING_HISTORY` |
 
-   `scripts/collect_evidence.py` writes these to `labs/NN-*/evidence/*.json`
+   `scripts/collect_evidence.py` writes these to `labs/NN-*/results/*.json`
    and the validation table is built from that file, not typed into it.
    Screenshots remain for what only a UI shows — a query profile panel, the
    warehouse monitor.
