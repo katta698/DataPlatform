@@ -93,7 +93,7 @@ SELECT * FROM workspace.lab.bronze_orders;
 
 ![Unity Catalog showing the lab schema with its tables and the raw volume](docs/blog/screenshots/01-catalog-lab-schema.png)
 
-*The lab schema after loading. **1** the schema every object lives in, **2** the bronze tables, **3** the volume the CSV was uploaded to. Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.*
+*The lab schema after loading: the schema every object lives in (**1**), the bronze tables (**2**), and the volume the CSV was uploaded to (**3**). Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.*
 
 Every number below was read out of Delta's own metadata rather than transcribed from a screen:
 
@@ -106,7 +106,7 @@ WHERE operation = 'MERGE' ORDER BY version;
 
 ![Delta transaction history showing the CREATE, seven MERGE versions and the table property change](docs/blog/screenshots/03-delta-history.png)
 
-***1** seven MERGE versions, one per nightly batch. **2** every write is numbered, and `VERSION AS OF` reads any of them back. This is what makes "what did we report on the day" answerable.*
+*Seven MERGE versions, one per nightly batch (**1**). Every write is numbered, and `VERSION AS OF` reads any of them back (**2**) — which is what makes "what did we report on the day" answerable.*
 
 ### The result
 
@@ -153,7 +153,7 @@ One of those lets you close the books. The other means any historical number may
 
 ![Unity Catalog lineage derived automatically from the SQL](docs/blog/screenshots/04-lineage.png)
 
-***1** the nightly change feed, **2** the MERGE target, **3** the daily revenue finance reads. Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.*
+*The nightly change feed (**1**) merges into the silver table (**2**), which feeds the daily revenue finance reads (**3**). Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.*
 
 ## Security and Cost
 

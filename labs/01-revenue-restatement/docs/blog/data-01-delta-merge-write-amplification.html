@@ -165,7 +165,7 @@ CLUSTER BY (order_ts)
 TBLPROPERTIES (delta.enableDeletionVectors = false) AS
 SELECT * FROM workspace.lab.bronze_orders;
 </code></pre>
-<figure><img src="docs/blog/screenshots/01-catalog-lab-schema.png" alt="Unity Catalog showing the lab schema with its tables and the raw volume" loading="lazy"><figcaption>The lab schema after loading. </em><em>1</em><em> the schema every object lives in, </em><em>2</em><em> the bronze tables, </em><em>3</em><em> the volume the CSV was uploaded to. Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.</figcaption></figure>
+<figure><img src="docs/blog/screenshots/01-catalog-lab-schema.png" alt="Unity Catalog showing the lab schema with its tables and the raw volume" loading="lazy"><figcaption>The lab schema after loading: the schema every object lives in (</em><em>1</em><em>), the bronze tables (</em><em>2</em><em>), and the volume the CSV was uploaded to (</em><em>3</em><em>). Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.</figcaption></figure>
 <p>Every number below was read out of Delta's own metadata rather than transcribed from a screen:</p>
 <pre><code class="language-sql">SELECT * FROM (DESCRIBE HISTORY workspace.lab.silver_orders_uniform)
 WHERE operation = 'MERGE' ORDER BY version;
@@ -174,8 +174,7 @@ WHERE operation = 'MERGE' ORDER BY version;
 
   <div class="section" id="validation">
     <h2>Validation and Evidence</h2>
-<p><img alt="Delta transaction history showing the CREATE, seven MERGE versions and the table property change" src="docs/blog/screenshots/03-delta-history.png" /></p>
-<p><strong><em>1</em>* seven MERGE versions, one per nightly batch. </strong>2*<em> every write is numbered, and <code>VERSION AS OF</code> reads any of them back. This is what makes "what did we report on the day" answerable.</em></p>
+<figure><img src="docs/blog/screenshots/03-delta-history.png" alt="Delta transaction history showing the CREATE, seven MERGE versions and the table property change" loading="lazy"><figcaption>Seven MERGE versions, one per nightly batch (</em><em>1</em><em>). Every write is numbered, and <code>VERSION AS OF</code> reads any of them back (</em><em>2</em><em>) — which is what makes "what did we report on the day" answerable.</figcaption></figure>
 <h3>The result</h3>
 <figure><img src="docs/blog/diagrams/02-write-modes.svg" alt="Copy-on-write rewrote the whole file; merge-on-read wrote a bitmap and 0.8 MB" loading="lazy"><figcaption>The same statement against two tables differing by one property. Both numbers come from <code>DESCRIBE HISTORY</code>, not from timing the query.</figcaption></figure>
 <table>
@@ -310,8 +309,7 @@ WHERE operation = 'MERGE' ORDER BY version;
 </tbody>
 </table>
 <p>One of those lets you close the books. The other means any historical number may move tonight. No merge metric distinguishes them.</p>
-<p><img alt="Unity Catalog lineage derived automatically from the SQL" src="docs/blog/screenshots/04-lineage.png" /></p>
-<p><strong><em>1</em>* the nightly change feed, </strong>2<strong> the MERGE target, </strong>3*<em> the daily revenue finance reads. Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.</em></p>
+<figure><img src="docs/blog/screenshots/04-lineage.png" alt="Unity Catalog lineage derived automatically from the SQL" loading="lazy"><figcaption>The nightly change feed (</em><em>1</em><em>) merges into the silver table (</em><em>2</em><em>), which feeds the daily revenue finance reads (</em><em>3</em><em>). Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.</figcaption></figure>
   </div>
 
   <div class="section" id="security-cost">

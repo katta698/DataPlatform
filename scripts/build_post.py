@@ -160,15 +160,63 @@ def build(lab, slug, title_override=None, draft=True, measured_cost="$0.00",
     return dest
 
 
+PREVIEW_CSS = """
+ body{margin:0}
+ .jk-draft{background:#FFF3F1;border-bottom:2px solid #FF3621;padding:10px 14px;
+   font:14px/1.4 system-ui,sans-serif;color:#0B2026;position:sticky;top:0;z-index:99}
+ #jk-post{max-width:860px;margin:0 auto;padding:20px 16px 80px}
+ /* A code block must scroll inside itself. Letting it set the page width is
+    what made the first phone preview blow out to 590px on a 412px screen. */
+ pre{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+ pre code{white-space:pre}
+ /* Same for wide tables: scroll the table, not the document. */
+ .jk-scroll{overflow-x:auto;max-width:100%}
+ table{border-collapse:collapse;width:100%}
+ th,td{border:1px solid #DCE0E2;padding:7px 9px;text-align:left;vertical-align:top}
+ figure{margin:1.5em 0}
+ figure img{max-width:100%;height:auto;border:1px solid #DCE0E2;border-radius:6px}
+ figcaption{font-size:.85em;color:#5A6F77;margin-top:.5em;font-style:italic}
+ img{max-width:100%;height:auto}
+"""
+
+
+def write_preview(lab, slug, css_href="_preview-assets/blog.css"):
+    """A phone-accurate draft preview. NOT the published page: the live post
+    is built by the site's sync_blog.py inside its own shell, so spacing and
+    fonts will differ. What this does get right is that nothing forces the
+    document wider than the screen."""
+    d = REPO / "labs" / lab
+    post = (d / "docs" / "blog" / (slug + ".html")).read_text(encoding="utf-8")
+    body = post.split("---", 2)[2] if post.startswith("---") else post
+    body = body.replace("<table>", '<div class="jk-scroll"><table>')
+    body = body.replace("</table>", "</table></div>")
+    parts = [
+        '<!doctype html><html lang="en"><head><meta charset="utf-8">',
+        '<meta name="viewport" content="width=device-width, initial-scale=1">',
+        "<title>DRAFT - %s</title>" % slug,
+        '<link rel="stylesheet" href="%s">' % css_href,
+        "<style>%s</style></head><body>" % PREVIEW_CSS,
+        '<div class="jk-draft"><b>DRAFT</b> &mdash; not published. The live '
+        'page is built by the site, so spacing will differ.</div>',
+        body,
+        "</body></html>",
+    ]
+    (d / "_preview.html").write_text(chr(10).join(parts), encoding="utf-8")
+    print("wrote %s" % (d / "_preview.html").relative_to(REPO))
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lab", required=True)
     ap.add_argument("--slug", required=True)
     ap.add_argument("--guide-url", default="")
-    ap.add_argument("--publish", action="store_true",
-                    help="drop draft: true")
+    ap.add_argument("--preview", action="store_true",
+                    help="also write _preview.html")
+    ap.add_argument("--publish", action="store_true", help="drop draft: true")
     args = ap.parse_args()
     build(args.lab, args.slug, draft=not args.publish, guide_url=args.guide_url)
+    if args.preview:
+        write_preview(args.lab, args.slug)
 
 
 if __name__ == "__main__":
