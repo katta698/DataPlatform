@@ -19,7 +19,7 @@ LABS = REPO / "labs"
 
 SECTIONS = [
     "Lab Overview",
-    "Cloud Services and Concepts",
+    "Services and Concepts",
     "Architecture and Workflow",
     "Prerequisites",
     "Implementation",
@@ -95,7 +95,7 @@ def check(text):
     elif present != SECTIONS:
         bad.append("sections out of order: " + " -> ".join(present))
 
-    svc = table_header(section_body(text, "Cloud Services and Concepts"))
+    svc = table_header(section_body(text, "Services and Concepts"))
     if svc != SERVICES_HEADER:
         bad.append("services table header is %s, must be %s"
                    % (list(svc) or "absent", list(SERVICES_HEADER)))
@@ -156,7 +156,7 @@ def good_post():
     parts = []
     for s in SECTIONS:
         parts.append("## " + s + "\n")
-        if s == "Cloud Services and Concepts":
+        if s == "Services and Concepts":
             parts.append("| Service | Purpose here | What it is |\n|---|---|---|\n"
                          "| Snowflake | runs the lab | a warehouse |\n")
         elif s == "Validation and Evidence":

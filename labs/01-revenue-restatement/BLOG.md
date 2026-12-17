@@ -15,7 +15,7 @@ This lab builds that pipeline on Databricks and measures two things nobody looks
 
 Everything runs on Databricks Free Edition, which costs nothing and needs no cloud account. The implementation is versioned SQL driven through the Statement Execution API, not notebooks, so every step is re-runnable without a human clicking cells.
 
-## Cloud Services and Concepts
+## Services and Concepts
 
 | Service | Purpose here | What it is |
 |---|---|---|

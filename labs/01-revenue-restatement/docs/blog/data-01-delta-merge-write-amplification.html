@@ -1,13 +1,13 @@
 ---
 title: 'The MERGE That Rewrote 4.9 Million Rows to Change 34,862'
-date: 'DATE_PLACEHOLDER'
+date: '2026-12-17T17:00:00'
 labels:
 - Databricks
 - Delta Lake
 - Databases & Ops
 slug: data-01-delta-merge-write-amplification
 draft: true
-verified: 'DATE_PLACEHOLDER'
+verified: '2026-12-17T17:00:00'
 verified_claims:
   # populated from vendor-facts.json entries this post cites
 ---
@@ -19,7 +19,7 @@ verified_claims:
   <div class="post-title">The MERGE That Rewrote 4.9 Million Rows to Change 34,862</div>
   <div class="post-subtitle">One table property decided whether a nightly correction job wrote 0.8 MB or 57 MB. Nothing in the SQL changed.</div>
   <div class="post-meta">
-    <span>DATE_PLACEHOLDER</span>
+    <span>2026-12-17T17:00:00</span>
     <span>Databricks Free Edition &middot; Delta Lake &middot; Unity Catalog</span>
     <span>0 vs 4,965,138 rows copied</span>
   </div>
@@ -29,7 +29,7 @@ verified_claims:
     <h3>&#128203; In This Post</h3>
     <ol>
       <li><a href="#overview">Lab Overview</a></li>
-      <li><a href="#services">Cloud Services and Concepts</a></li>
+      <li><a href="#services">Services and Concepts</a></li>
       <li><a href="#architecture">Architecture and Workflow</a></li>
       <li><a href="#prerequisites">Prerequisites</a></li>
       <li><a href="#implementation">Implementation</a></li>
@@ -63,7 +63,7 @@ verified_claims:
   </div>
 
   <div class="section" id="services">
-    <h2>Cloud Services and Concepts</h2>
+    <h2>Services and Concepts</h2>
 <table>
 <thead>
 <tr>
@@ -118,7 +118,7 @@ verified_claims:
 
   <div class="section" id="architecture">
     <h2>Architecture and Workflow</h2>
-<figure><img src="docs/blog/diagrams/01-pipeline.svg" alt="Lab pipeline: a raw volume feeding bronze, silver and gold Delta tables inside Unity Catalog, with the nightly change feed merging into silver" loading="lazy"><figcaption>The implemented pipeline. The volume and all four tables are Unity Catalog objects; only the warehouse sits outside that boundary.</figcaption></figure>
+<figure><img src="/blog/assets/data-01/docs/blog/diagrams/01-pipeline.svg" alt="Lab pipeline: a raw volume feeding bronze, silver and gold Delta tables inside Unity Catalog, with the nightly change feed merging into silver" loading="lazy"><figcaption>The implemented pipeline. The volume and all four tables are Unity Catalog objects; only the warehouse sits outside that boundary.</figcaption></figure>
 <ol>
 <li><strong>Upload.</strong> 96 MB of gzipped CSV — 5,000,000 orders, 200,000 customers, and fourteen nightly change batches — into a Unity Catalog volume.</li>
 <li><strong>Load as Delta.</strong> <code>read_files</code> with a declared schema, not an inferred one, into bronze tables.</li>
@@ -165,7 +165,7 @@ CLUSTER BY (order_ts)
 TBLPROPERTIES (delta.enableDeletionVectors = false) AS
 SELECT * FROM workspace.lab.bronze_orders;
 </code></pre>
-<figure><img src="docs/blog/screenshots/01-catalog-lab-schema.png" alt="Unity Catalog showing the lab schema with its tables and the raw volume" loading="lazy"><figcaption>The lab schema after loading: the schema every object lives in (</em><em>1</em><em>), the bronze tables (</em><em>2</em><em>), and the volume the CSV was uploaded to (</em><em>3</em><em>). Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.</figcaption></figure>
+<figure><img src="/blog/assets/data-01/docs/blog/screenshots/01-catalog-lab-schema.png" alt="Unity Catalog showing the lab schema with its tables and the raw volume" loading="lazy"><figcaption>The lab schema after loading: the schema every object lives in (</em><em>1</em><em>), the bronze tables (</em><em>2</em><em>), and the volume the CSV was uploaded to (</em><em>3</em><em>). Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.</figcaption></figure>
 <p>Every number below was read out of Delta's own metadata rather than transcribed from a screen:</p>
 <pre><code class="language-sql">SELECT * FROM (DESCRIBE HISTORY workspace.lab.silver_orders_uniform)
 WHERE operation = 'MERGE' ORDER BY version;
@@ -174,9 +174,9 @@ WHERE operation = 'MERGE' ORDER BY version;
 
   <div class="section" id="validation">
     <h2>Validation and Evidence</h2>
-<figure><img src="docs/blog/screenshots/03-delta-history.png" alt="Delta transaction history showing the CREATE, seven MERGE versions and the table property change" loading="lazy"><figcaption>Seven MERGE versions, one per nightly batch (</em><em>1</em><em>). Every write is numbered, and <code>VERSION AS OF</code> reads any of them back (</em><em>2</em><em>) — which is what makes "what did we report on the day" answerable.</figcaption></figure>
+<figure><img src="/blog/assets/data-01/docs/blog/screenshots/03-delta-history.png" alt="Delta transaction history showing the CREATE, seven MERGE versions and the table property change" loading="lazy"><figcaption>Seven MERGE versions, one per nightly batch (</em><em>1</em><em>). Every write is numbered, and <code>VERSION AS OF</code> reads any of them back (</em><em>2</em><em>) — which is what makes "what did we report on the day" answerable.</figcaption></figure>
 <h3>The result</h3>
-<figure><img src="docs/blog/diagrams/02-write-modes.svg" alt="Copy-on-write rewrote the whole file; merge-on-read wrote a bitmap and 0.8 MB" loading="lazy"><figcaption>The same statement against two tables differing by one property. Both numbers come from <code>DESCRIBE HISTORY</code>, not from timing the query.</figcaption></figure>
+<figure><img src="/blog/assets/data-01/docs/blog/diagrams/02-write-modes.svg" alt="Copy-on-write rewrote the whole file; merge-on-read wrote a bitmap and 0.8 MB" loading="lazy"><figcaption>The same statement against two tables differing by one property. Both numbers come from <code>DESCRIBE HISTORY</code>, not from timing the query.</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -309,7 +309,7 @@ WHERE operation = 'MERGE' ORDER BY version;
 </tbody>
 </table>
 <p>One of those lets you close the books. The other means any historical number may move tonight. No merge metric distinguishes them.</p>
-<figure><img src="docs/blog/screenshots/04-lineage.png" alt="Unity Catalog lineage derived automatically from the SQL" loading="lazy"><figcaption>The nightly change feed (</em><em>1</em><em>) merges into the silver table (</em><em>2</em><em>), which feeds the daily revenue finance reads (</em><em>3</em><em>). Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.</figcaption></figure>
+<figure><img src="/blog/assets/data-01/docs/blog/screenshots/04-lineage.png" alt="Unity Catalog lineage derived automatically from the SQL" loading="lazy"><figcaption>The nightly change feed (</em><em>1</em><em>) merges into the silver table (</em><em>2</em><em>), which feeds the daily revenue finance reads (</em><em>3</em><em>). Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.</figcaption></figure>
   </div>
 
   <div class="section" id="security-cost">
@@ -337,7 +337,7 @@ WHERE operation = 'MERGE' ORDER BY version;
   <div class="section" id="cleanup">
     <h2>Cleanup and Key Takeaways</h2>
 <p>Free Edition's compute stops itself, and there is no bill to protect. The check worth running is that nothing is still consuming — and it must fail when it cannot reach the platform, because a check that measured nothing is not a pass.</p>
-<figure><img src="docs/blog/screenshots/02-bronze-orders-table.png" alt="The bronze orders table: Delta, managed, 52 MiB across 2 files" loading="lazy"><figcaption>5,000,000 rows in two files. File count is why copy-on-write is so punishing </em><em>at this size</em><em> — on a table of thousands of files the direction holds but the magnitude does not transfer.</figcaption></figure>
+<figure><img src="/blog/assets/data-01/docs/blog/screenshots/02-bronze-orders-table.png" alt="The bronze orders table: Delta, managed, 52 MiB across 2 files" loading="lazy"><figcaption>5,000,000 rows in two files. File count is why copy-on-write is so punishing </em><em>at this size</em><em> — on a table of thousands of files the direction holds but the magnitude does not transfer.</figcaption></figure>
 <p>Takeaways:</p>
 <ol>
 <li><strong><code>numTargetRowsCopied</code> is the number to watch.</strong> Duration tells you a merge was slow. This tells you why.</li>

@@ -35,12 +35,12 @@ reproduction guide inside the blog.
 Nine `##` headings, this exact text, this order:
 
 ```
-Lab Overview · Cloud Services and Concepts · Architecture and Workflow
+Lab Overview · Services and Concepts · Architecture and Workflow
 Prerequisites · Implementation · Validation and Evidence · Security and Cost
 Troubleshooting and Lessons · Cleanup and Key Takeaways
 ```
 
-- **Cloud Services and Concepts** — table header exactly
+- **Services and Concepts** — table header exactly
   `Service | Purpose here | What it is`. Every row fills both columns.
   *Purpose here* is why this lab needs it; *What it is* is plain English for a
   reader who has never used it. Then 1–3 paragraphs on the concepts the

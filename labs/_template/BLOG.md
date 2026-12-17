@@ -21,7 +21,7 @@ Every vendor fact must have a verified entry in vendor-facts.json.
 Problem, objective, expected outcome, and how it was built. A reader should
 know what this is for within a minute.
 
-## Cloud Services and Concepts
+## Services and Concepts
 
 | Service | Purpose here | What it is |
 |---|---|---|
