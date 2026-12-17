@@ -1,0 +1,100 @@
+{
+  "pack": "Databricks Architecture Icons",
+  "pack_url": "https://oieduardorabelo.github.io/databricks-architecture-icons/",
+  "pack_is_official": false,
+  "pack_license": {
+    "title": "MIT",
+    "spdx": "MIT",
+    "url": "https://github.com/oieduardorabelo/databricks-architecture-icons/blob/main/LICENSE"
+  },
+  "artwork_source": "Official Databricks SVGs (databricks.com and @databricks/design-system)",
+  "brand_colours": {
+    "lava": "#FF3621",
+    "navy800": "#1B3139",
+    "navy900": "#0B2026",
+    "navy700": "#143D4A",
+    "navy600": "#1B5162",
+    "oatLight": "#F9F7F4",
+    "oatMedium": "#EEEDE9",
+    "white": "#FFFFFF",
+    "grayNav": "#303F47",
+    "grayText": "#5A6F77",
+    "grayLines": "#DCE0E2"
+  },
+  "retrieved": "2026-12-17",
+  "note": "Databricks publishes no official architecture icon set; brand.databricks.com covers logo, colour and typography only. These SVGs are Databricks' own artwork, assembled by a community pack. databricks_source records the file on databricks.com. Trademark rights are not granted by the pack's MIT licence.",
+  "icons": [
+    {
+      "slug": "databricks",
+      "name": "Databricks",
+      "file": "svg/databricks.svg",
+      "bytes": 855,
+      "fetched_from": "https://oieduardorabelo.github.io/databricks-architecture-icons/icons/svg/databricks.svg",
+      "databricks_source": "https://www.databricks.com/sites/default/files/2026-05/Databricks-Logo-Icon.svg",
+      "docs": "https://www.databricks.com/"
+    },
+    {
+      "slug": "unity-catalog",
+      "name": "Unity Catalog",
+      "file": "svg/unity-catalog.svg",
+      "bytes": 1478,
+      "fetched_from": "https://oieduardorabelo.github.io/databricks-architecture-icons/icons/svg/unity-catalog.svg",
+      "databricks_source": "https://www.databricks.com/sites/default/files/2026-01/icon-unity-catalog.svg",
+      "docs": "https://www.databricks.com/product/unity-catalog"
+    },
+    {
+      "slug": "delta-lake",
+      "name": "Delta Lake",
+      "file": "svg/delta-lake.svg",
+      "bytes": 2954,
+      "fetched_from": "https://oieduardorabelo.github.io/databricks-architecture-icons/icons/svg/delta-lake.svg",
+      "databricks_source": "https://www.databricks.com/sites/default/files/2023-03/icon-orange_delta-lake.svg",
+      "docs": "https://www.databricks.com/product/delta-lake-on-databricks"
+    },
+    {
+      "slug": "sql-warehouse",
+      "name": "SQL Warehouse",
+      "file": "svg/sql-warehouse.svg",
+      "bytes": 848,
+      "fetched_from": "https://oieduardorabelo.github.io/databricks-architecture-icons/icons/svg/sql-warehouse.svg",
+      "databricks_source": "https://www.databricks.com/sites/default/files/2026-06/TableLightningIcon.svg",
+      "docs": "https://docs.databricks.com/aws/en/compute/sql-warehouse/"
+    },
+    {
+      "slug": "lakehouse-storage",
+      "name": "Lakehouse Storage (Managed Tables)",
+      "file": "svg/lakehouse-storage.svg",
+      "bytes": 3326,
+      "fetched_from": "https://oieduardorabelo.github.io/databricks-architecture-icons/icons/svg/lakehouse-storage.svg",
+      "databricks_source": "https://www.databricks.com/sites/default/files/2023-02/icon-orange-Delta-Table.svg",
+      "docs": "https://www.databricks.com/product/lakehouse-storage"
+    },
+    {
+      "slug": "liquid-clustering",
+      "name": "Liquid Clustering",
+      "file": "svg/liquid-clustering.svg",
+      "bytes": 807,
+      "fetched_from": "https://oieduardorabelo.github.io/databricks-architecture-icons/icons/svg/liquid-clustering.svg",
+      "databricks_source": "https://www.databricks.com/sites/default/files/2025-05/layerIcon.svg",
+      "docs": "https://docs.databricks.com/aws/en/delta/clustering"
+    },
+    {
+      "slug": "predictive-optimization",
+      "name": "Predictive Optimization",
+      "file": "svg/predictive-optimization.svg",
+      "bytes": 4312,
+      "fetched_from": "https://oieduardorabelo.github.io/databricks-architecture-icons/icons/svg/predictive-optimization.svg",
+      "databricks_source": "https://www.databricks.com/sites/default/files/2025-08/gearOutlinedIcon.svg",
+      "docs": "https://docs.databricks.com/aws/en/optimizations/predictive-optimization"
+    },
+    {
+      "slug": "rest-api",
+      "name": "REST API & SDKs",
+      "file": "svg/rest-api.svg",
+      "bytes": 1985,
+      "fetched_from": "https://oieduardorabelo.github.io/databricks-architecture-icons/icons/svg/rest-api.svg",
+      "databricks_source": "https://www.databricks.com/sites/default/files/2025-01/primary-icon-orange-webhook.svg",
+      "docs": "https://docs.databricks.com/api/workspace/introduction"
+    }
+  ]
+}

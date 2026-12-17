@@ -1,0 +1,11 @@
+data/
+data_smoke/
+evidence/*.tmp
+__pycache__/
+*.pyc
+.env
+*.env
+playwright_profile/
+*.log
+MORNING.md
+.redact

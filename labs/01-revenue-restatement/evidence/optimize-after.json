@@ -1,0 +1,28 @@
+{
+  "captured": "2026-12-17T19:49:14Z",
+  "platform": "databricks",
+  "kind": "delta-history",
+  "operation": "OPTIMIZE",
+  "table": "workspace.lab.silver_orders_uniform",
+  "sql": "SELECT * FROM (DESCRIBE HISTORY workspace.lab.silver_orders_uniform) WHERE operation = 'OPTIMIZE' ORDER BY version LIMIT 1",
+  "rows": [
+    {
+      "version": "10",
+      "timestamp": "2026-12-17T19:47:05.993Z",
+      "userId": "77267304963949",
+      "userName": "2a8af5eb-bb28-4223-94a9-58b5a8639f68",
+      "operation": "OPTIMIZE",
+      "operationParameters": "{\"predicate\":\"[]\",\"auto\":\"false\",\"clusterBy\":\"[\\\"order_ts\\\"]\",\"isFull\":\"false\",\"zOrderBy\":\"[]\",\"batchId\":\"-1\"}",
+      "job": "{\"jobName\":\"Predictive Optimization Job-440a9f20-7eb9-4614-a204-0761a9f043c2\",\"jobOwnerId\":\"77267304963949\",\"workspaceId\":\"7474651105807977\",\"jobId\":\"400098575851102\",\"jobRunId\":\"58330132757624\",\"runId\":\"1037951825465520\",\"triggerType\":\"manual\"}",
+      "notebook": null,
+      "queryHistoryStatementId": "cbf9e204-d0c2-4dd3-a726-78b2c98c692c",
+      "clusterId": "1217-194619-yjnz1ek6-v2n",
+      "readVersion": "9",
+      "isolationLevel": "SnapshotIsolation",
+      "isBlindAppend": "true",
+      "operationMetrics": {},
+      "userMetadata": null,
+      "engineInfo": "Databricks-Runtime/19.17.x-aarch64-photon-scala2.13"
+    }
+  ]
+}

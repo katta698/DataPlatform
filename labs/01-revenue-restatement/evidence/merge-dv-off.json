@@ -1,0 +1,51 @@
+{
+  "captured": "2026-12-17T19:49:13Z",
+  "platform": "databricks",
+  "kind": "delta-history",
+  "operation": "MERGE",
+  "table": "workspace.lab.silver_orders_nodv",
+  "sql": "SELECT * FROM (DESCRIBE HISTORY workspace.lab.silver_orders_nodv) WHERE operation = 'MERGE' ORDER BY version LIMIT 1",
+  "rows": [
+    {
+      "version": "1",
+      "timestamp": "2026-12-17T19:26:49.329Z",
+      "userId": "72763386185981",
+      "userName": "katta.jayant@gmail.com",
+      "operation": "MERGE",
+      "operationParameters": "{\"predicate\":\"[\\\"(order_id#31007L = order_id#31019L)\\\"]\",\"clusterBy\":\"[\\\"order_ts\\\"]\",\"matchedPredicates\":\"[{\\\"actionType\\\":\\\"update\\\"}]\",\"statsOnLoad\":\"true\",\"notMatchedBySourcePredicates\":\"[]\",\"notMatchedPredicates\":\"[{\\\"actionType\\\":\\\"insert\\\"}]\",\"clusteringOnWriteStatus\":null}",
+      "job": null,
+      "notebook": null,
+      "queryHistoryStatementId": "01f1fa4f-cc20-10c9-b7c9-021e275cc581",
+      "clusterId": null,
+      "readVersion": "0",
+      "isolationLevel": "WriteSerializable",
+      "isBlindAppend": "false",
+      "operationMetrics": {
+        "numTargetRowsCopied": "4965138",
+        "numTargetRowsDeleted": "0",
+        "numTargetFilesAdded": "2",
+        "numTargetBytesAdded": "57022383",
+        "numTargetBytesRemoved": "54944761",
+        "numTargetDeletionVectorsAdded": "0",
+        "numTargetRowsMatchedUpdated": "34862",
+        "executionTimeMs": "3204",
+        "materializeSourceTimeMs": "186",
+        "numTargetRowsInserted": "15000",
+        "numTargetRowsMatchedDeleted": "0",
+        "numTargetDeletionVectorsUpdated": "0",
+        "scanTimeMs": "628",
+        "numTargetRowsUpdated": "34862",
+        "numOutputRows": "5015000",
+        "numTargetDeletionVectorsRemoved": "0",
+        "numTargetRowsNotMatchedBySourceUpdated": "0",
+        "numTargetChangeFilesAdded": "0",
+        "numSourceRows": "49862",
+        "numTargetFilesRemoved": "1",
+        "numTargetRowsNotMatchedBySourceDeleted": "0",
+        "rewriteTimeMs": "2329"
+      },
+      "userMetadata": null,
+      "engineInfo": "Databricks-Runtime/19.17.x-aarch64-photon-scala2.13"
+    }
+  ]
+}

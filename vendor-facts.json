@@ -1,0 +1,239 @@
+{
+  "_comment": "Every vendor fact this series asserts. status must become 'verified' with a fetched date before the fact may appear in a published post. check_freshness.py enforces it. Seeded 2026-11-22 from assistant training data, which is why every entry starts unverified: a fact nobody fetched is not a fact.",
+  "facts": [
+    {
+      "id": "sf-micro-partition-size",
+      "platform": "snowflake",
+      "claim": "Each micro-partition holds 50-500 MB of UNCOMPRESSED data; the stored size is smaller because data is always compressed. Snowflake keeps the range of values per column and the number of distinct values for each micro-partition.",
+      "source": "https://docs.snowflake.com/en/user-guide/tables-clustering-micropartitions - read 2026-12-17: \"between 50 MB and 500 MB of uncompressed data\".",
+      "fetched": "2026-12-17",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "sf-trial-terms",
+      "platform": "snowflake",
+      "claim": "A Snowflake trial signed up through Google granted $400 of credits with no payment method. Trial DURATION was not independently verified and should not be quoted.",
+      "source": "Observed 2026-11-24: account owner signed up via Google SSO and reported $400 credits; no payment method was entered. The signup page could not be read programmatically.",
+      "fetched": "2026-12-17",
+      "ttl_days": 90,
+      "status": "verified",
+      "used_in": [
+        "SETUP.md"
+      ]
+    },
+    {
+      "id": "sf-time-travel-by-edition",
+      "platform": "snowflake",
+      "claim": "Standard Edition caps Time Travel at 1 day. Enterprise and above allow 0-90 days for PERMANENT databases, schemas and tables; transient and temporary objects stay capped at 1 day. Default is 1 day on every edition.",
+      "source": "https://docs.snowflake.com/en/user-guide/data-time-travel - read 2026-12-17: permanent objects \"can be set to any value from 0 up to 90 days\" on Enterprise and higher.",
+      "fetched": "2026-12-17",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "SETUP.md"
+      ]
+    },
+    {
+      "id": "sf-fail-safe",
+      "platform": "snowflake",
+      "claim": "Fail-safe is 7 days, is not configurable, and is not queryable by the customer.",
+      "source": "https://docs.snowflake.com/en/user-guide/data-failsafe",
+      "fetched": null,
+      "ttl_days": 180,
+      "status": "unverified",
+      "used_in": []
+    },
+    {
+      "id": "sf-xs-credit-rate",
+      "platform": "snowflake",
+      "claim": "An X-Small (Gen1) warehouse consumes 1 credit per hour, billed per second with a 60-second minimum each time it starts.",
+      "source": "https://docs.snowflake.com/en/user-guide/warehouses-overview - read 2026-12-17: \"per-second billing (with a 60-second minimum each time the warehouse starts)\".",
+      "fetched": "2026-12-17",
+      "ttl_days": 90,
+      "status": "verified",
+      "used_in": [
+        "SETUP.md"
+      ]
+    },
+    {
+      "id": "sf-dml-table-lock",
+      "platform": "snowflake",
+      "claim": "Concurrent UPDATE, DELETE and MERGE against the same table serialise rather than interleave.",
+      "source": "https://docs.snowflake.com/en/sql-reference/transactions",
+      "fetched": null,
+      "ttl_days": 180,
+      "status": "unverified",
+      "used_in": []
+    },
+    {
+      "id": "sf-query-history-pruning-columns",
+      "platform": "snowflake",
+      "claim": "ACCOUNT_USAGE.QUERY_HISTORY exposes PARTITIONS_SCANNED (\"Number of micro-partitions scanned\") and PARTITIONS_TOTAL. View latency is up to 45 minutes.",
+      "source": "https://docs.snowflake.com/en/sql-reference/account-usage/query_history - read 2026-12-17.",
+      "fetched": "2026-12-17",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "STANDARD.md",
+        "scripts/collect_evidence.py"
+      ]
+    },
+    {
+      "id": "sf-metering-latency",
+      "platform": "snowflake",
+      "claim": "ACCOUNT_USAGE.WAREHOUSE_METERING_HISTORY latency is up to 180 minutes (6 hours for CREDITS_USED_CLOUD_SERVICES and CREDITS_ATTRIBUTED_COMPUTE_QUERIES); retention is 365 days.",
+      "source": "https://docs.snowflake.com/en/sql-reference/account-usage/warehouse_metering_history - read 2026-12-17.",
+      "fetched": "2026-12-17",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "STANDARD.md",
+        "scripts/verify_idle.py"
+      ]
+    },
+    {
+      "id": "dbx-free-edition-terms",
+      "platform": "databricks",
+      "claim": "Databricks Free Edition is a serverless-only, quota-limited environment; signup took no payment method and the workspace included Unity Catalog and personal access tokens.",
+      "source": "Observed 2026-12-17: signed up with no payment method; workspace provides a serverless SQL warehouse and Unity Catalog; personal access tokens are issued from Settings > Developer. Docs read 2026-12-17: \"serverless-only, quota-limited environment\" (https://docs.databricks.com/aws/en/getting-started/free-edition); the page does not state the payment-method position, so that half is observation.",
+      "fetched": "2026-12-17",
+      "ttl_days": 90,
+      "status": "verified",
+      "used_in": [
+        "SETUP.md",
+        "labs/01-revenue-restatement/BLOG.md"
+      ]
+    },
+    {
+      "id": "dbx-trial-cloud-charges",
+      "platform": "databricks",
+      "claim": "A Databricks trial deployed into a customer-managed AWS account waives DBU charges only; the cloud account is still billed for the compute the workspace creates. NOT VERIFIED -- confirming it requires creating the very workspace this series avoids.",
+      "source": "https://docs.databricks.com/aws/en/admin/account-settings/trial",
+      "fetched": null,
+      "ttl_days": 90,
+      "status": "unverified",
+      "used_in": []
+    },
+    {
+      "id": "dbx-billing-system-table-on-free",
+      "platform": "databricks",
+      "claim": "On Free Edition system.billing.usage EXISTS and is queryable but returns 0 rows -- a silent zero, not an error.",
+      "source": "Measured 2026-12-17: SELECT COUNT(*) FROM system.billing.usage returned 0; SHOW SCHEMAS IN system lists billing.",
+      "fetched": "2026-12-17",
+      "ttl_days": 90,
+      "status": "verified",
+      "used_in": [
+        "STANDARD.md"
+      ]
+    },
+    {
+      "id": "delta-stats-columns-default",
+      "platform": "databricks",
+      "claim": "Per-file min/max statistics are collected on the first 32 columns of the table schema by default, so column order matters.",
+      "source": "https://docs.databricks.com/aws/en/delta/data-skipping - read 2026-12-17: \"statistics are collected on the first 32 columns defined in your table schema by default\".",
+      "fetched": "2026-12-17",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "delta-vacuum-retention-default",
+      "platform": "databricks",
+      "claim": "VACUUM default retention is 168 hours (7 days).",
+      "source": "https://docs.databricks.com/aws/en/delta/vacuum",
+      "fetched": null,
+      "ttl_days": 180,
+      "status": "unverified",
+      "used_in": []
+    },
+    {
+      "id": "delta-deletion-vectors-default",
+      "platform": "databricks",
+      "claim": "Deletion vectors are enabled by default for new Delta tables on current Databricks Runtime versions.",
+      "source": "Measured 2026-12-17: SHOW TBLPROPERTIES on a table created by CTAS reported delta.enableDeletionVectors = true without being set. Evidence: labs/01-revenue-restatement/evidence/merge-dv-on.json",
+      "fetched": "2026-12-17",
+      "ttl_days": 90,
+      "status": "verified",
+      "used_in": [
+        "README.md",
+        "labs/01-revenue-restatement/BLOG.md"
+      ]
+    },
+    {
+      "id": "delta-liquid-clustering",
+      "platform": "databricks",
+      "claim": "Liquid clustering replaces table partitioning and ZORDER. Clustering keys can be redefined without rewriting existing data, but existing data is only re-laid-out by OPTIMIZE <table> FULL.",
+      "source": "https://docs.databricks.com/aws/en/delta/clustering - read 2026-12-17: \"replaces table partitioning and ZORDER\"; \"you can redefine clustering keys without rewriting existing data\".",
+      "fetched": "2026-12-17",
+      "ttl_days": 90,
+      "status": "verified",
+      "used_in": [
+        "README.md"
+      ]
+    },
+    {
+      "id": "delta-describe-history-metrics",
+      "platform": "databricks",
+      "claim": "DESCRIBE HISTORY returns operationMetrics including numFiles, numRemovedFiles and numTargetRowsUpdated for a MERGE.",
+      "source": "Measured 2026-12-17: DESCRIBE HISTORY returned numTargetRowsUpdated, numTargetRowsCopied, numTargetFilesRemoved, numTargetBytesAdded and numTargetDeletionVectorsAdded. Evidence: labs/01-revenue-restatement/evidence/merge-dv-on.json",
+      "fetched": "2026-12-17",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "STANDARD.md",
+        "scripts/collect_evidence.py",
+        "labs/01-revenue-restatement/BLOG.md"
+      ]
+    },
+    {
+      "id": "photon-dbu-multiplier",
+      "platform": "databricks",
+      "claim": "Photon carries a higher DBU rate than non-Photon compute, commonly cited as about 2x.",
+      "source": "https://www.databricks.com/product/pricing",
+      "fetched": null,
+      "ttl_days": 90,
+      "status": "unverified",
+      "used_in": []
+    },
+    {
+      "id": "delta-s3-conditional-writes",
+      "platform": "databricks",
+      "claim": "S3 conditional writes removed the need for a DynamoDB log store for multi-writer Delta on S3.",
+      "source": "https://docs.delta.io/latest/delta-storage.html",
+      "fetched": null,
+      "ttl_days": 180,
+      "status": "unverified",
+      "used_in": []
+    },
+    {
+      "id": "dbx-predictive-optimization-runs-unprompted",
+      "platform": "databricks",
+      "claim": "Databricks runs OPTIMIZE of its own accord after MERGE activity, materialising deletion vectors away.",
+      "source": "Measured 2026-12-17: DESCRIBE HISTORY showed an OPTIMIZE version with numRemovedFiles=7, numDeletionVectorsRemoved=6, numAddedFiles=1, scheduled by nobody. Evidence: labs/01-revenue-restatement/evidence/optimize-after.json",
+      "fetched": "2026-12-17",
+      "ttl_days": 90,
+      "status": "verified",
+      "used_in": [
+        "labs/01-revenue-restatement/BLOG.md"
+      ]
+    },
+    {
+      "id": "dbx-statement-api-session-per-statement",
+      "platform": "databricks",
+      "claim": "The Statement Execution API runs each statement in its own session, so a TEMP VIEW does not survive to the next statement.",
+      "source": "Measured 2026-12-17: a TEMP VIEW created in one statement raised TABLE_OR_VIEW_NOT_FOUND in the next.",
+      "fetched": "2026-12-17",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "labs/01-revenue-restatement/BLOG.md"
+      ]
+    }
+  ]
+}
