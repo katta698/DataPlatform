@@ -127,9 +127,12 @@ def build(lab, slug, title_override=None, draft=True, measured_cost="$0.00",
     ]
     if draft:
         fm.append("draft: true")
-    fm += ["verified: %r" % date, "verified_claims:",
-           "  # populated from vendor-facts.json entries this post cites",
-           "---", ""]
+    claims = REPO / "scripts" / "_claims.yml"
+    claim_block = (claims.read_text(encoding="utf-8").rstrip()
+                   if claims.exists() else
+                   "  # none recorded -- a post asserting vendor facts needs these")
+    fm += ["verified: %r" % date.split("T")[0], "verified_claims:",
+           claim_block, "---", ""]
 
     head = [
         '<div id="jk-post">', "",

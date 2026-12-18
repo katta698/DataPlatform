@@ -41,11 +41,46 @@ ORDER BY start_time DESC
 """
 
 
+IDENTITY_KEYS = ("userId", "userName", "user_name", "user_id", "email")
+
+
+def redactions():
+    """Strings to mask, from .redact. Same list the screenshot tool uses."""
+    f = REPO / ".redact"
+    if not f.exists():
+        return []
+    return [l.strip() for l in f.read_text(encoding="utf-8-sig").splitlines()
+            if l.strip() and not l.startswith("#")]
+
+
+def scrub(obj, needles):
+    """Strip identity out of collected evidence before it is committed.
+
+    DESCRIBE HISTORY returns userName and userId on every row. These files are
+    published, and a redactor that only covers screenshots leaves the same
+    identity sitting in the JSON beside them -- which is where it was found.
+    """
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            out[k] = "<redacted>" if k in IDENTITY_KEYS and v else scrub(v, needles)
+        return out
+    if isinstance(obj, list):
+        return [scrub(v, needles) for v in obj]
+    if isinstance(obj, str):
+        for n in needles:
+            if n and n in obj:
+                obj = obj.replace(n, "<redacted>")
+        return obj
+    return obj
+
+
 def now():
     return datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
 
 
 def write(lab, name, payload):
+    payload = scrub(payload, redactions())
     out = REPO / "labs" / lab / "results"
     out.mkdir(parents=True, exist_ok=True)
     path = out / (name + ".json")

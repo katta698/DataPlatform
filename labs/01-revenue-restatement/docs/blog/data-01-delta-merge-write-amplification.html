@@ -1,15 +1,36 @@
 ---
 title: 'The MERGE That Rewrote 4.9 Million Rows to Change 34,862'
-date: '2026-12-17T17:00:00'
+date: '2026-12-17T19:00:00'
 labels:
 - Databricks
 - Delta Lake
 - Databases & Ops
 slug: data-01-delta-merge-write-amplification
 draft: true
-verified: '2026-12-17T17:00:00'
+verified: '2026-12-17'
 verified_claims:
-  # populated from vendor-facts.json entries this post cites
+  - claim: "Databricks Free Edition is a serverless-only, quota-limited environment; signup took no payment method and the workspace included Unity Catalog and personal access tokens."
+    source: "Observed 2026-12-17: signed up with no payment method; workspace provides a serverless SQL warehouse and Unity Catalog; personal access tokens are issued from Settings > Developer. Docs read 2026-12-17: \"serverless-only, quota-limited environment\" (https://docs.databricks.com/aws/en/getting-started/free-edition); the page does not state the payment-method position, so that half is observation."
+  - claim: "Deletion vectors are enabled by default for new Delta tables on current Databricks Runtime versions."
+    source: "Measured 2026-12-17: SHOW TBLPROPERTIES on a table created by CTAS reported delta.enableDeletionVectors = true without being set. Evidence: labs/01-revenue-restatement/evidence/merge-dv-on.json"
+  - claim: "DESCRIBE HISTORY returns operationMetrics including numFiles, numRemovedFiles and numTargetRowsUpdated for a MERGE."
+    source: "Measured 2026-12-17: DESCRIBE HISTORY returned numTargetRowsUpdated, numTargetRowsCopied, numTargetFilesRemoved, numTargetBytesAdded and numTargetDeletionVectorsAdded. Evidence: labs/01-revenue-restatement/evidence/merge-dv-on.json"
+  - claim: "Databricks runs OPTIMIZE of its own accord after MERGE activity, materialising deletion vectors away."
+    source: "Measured 2026-12-17: DESCRIBE HISTORY showed an OPTIMIZE version with numRemovedFiles=7, numDeletionVectorsRemoved=6, numAddedFiles=1, scheduled by nobody. Evidence: labs/01-revenue-restatement/evidence/optimize-after.json"
+  - claim: "The Statement Execution API runs each statement in its own session, so a TEMP VIEW does not survive to the next statement."
+    source: "Measured 2026-12-17: a TEMP VIEW created in one statement raised TABLE_OR_VIEW_NOT_FOUND in the next."
+  - claim: "A MERGE updating 34,862 rows of a 5,000,000-row Delta table copied 0 untouched rows with deletion vectors enabled, and 4,965,138 with them disabled"
+    source: "Measured 2026-12-17 on Databricks Free Edition: DESCRIBE HISTORY operationMetrics.numTargetRowsCopied, captured in labs/01-revenue-restatement/results/merge-dv-on.json and merge-dv-off.json"
+  - claim: "The same MERGE wrote 811,998 bytes with deletion vectors on and 57,022,383 bytes with them off"
+    source: "Measured 2026-12-17: numTargetBytesAdded, same two capture files"
+  - claim: "Corrections spread over 24 months moved 730 of 731 closed days of daily revenue; the same volume confined to 30 days moved 31"
+    source: "Measured 2026-12-17: labs/01-revenue-restatement/results/restatement.json"
+  - claim: "Databricks ran OPTIMIZE unprompted after the merges, removing 7 files and 6 deletion vectors"
+    source: "Measured 2026-12-17: labs/01-revenue-restatement/results/optimize-after.json"
+  - claim: "Delta refuses a MERGE whose source holds more than one row per key, leaving the target unchanged"
+    source: "Observed 2026-12-17: DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE; target still 5,000,000 rows afterwards"
+  - claim: "Reading the table at VERSION AS OF 1 returned $9,220,251,215.61, equal to the pre-restatement baseline table"
+    source: "Measured 2026-12-17: labs/01-revenue-restatement/sql/70_timetravel.sql"
 ---
 
 <div id="jk-post">
@@ -19,7 +40,7 @@ verified_claims:
   <div class="post-title">The MERGE That Rewrote 4.9 Million Rows to Change 34,862</div>
   <div class="post-subtitle">One table property decided whether a nightly correction job wrote 0.8 MB or 57 MB. Nothing in the SQL changed.</div>
   <div class="post-meta">
-    <span>2026-12-17T17:00:00</span>
+    <span>2026-12-17T19:00:00</span>
     <span>Databricks Free Edition &middot; Delta Lake &middot; Unity Catalog</span>
     <span>0 vs 4,965,138 rows copied</span>
   </div>
@@ -118,7 +139,7 @@ verified_claims:
 
   <div class="section" id="architecture">
     <h2>Architecture and Workflow</h2>
-<figure><img src="/blog/assets/data-01/docs/blog/diagrams/01-pipeline.svg" alt="Lab pipeline: a raw volume feeding bronze, silver and gold Delta tables inside Unity Catalog, with the nightly change feed merging into silver" loading="lazy"><figcaption>The implemented pipeline. The volume and all four tables are Unity Catalog objects; only the warehouse sits outside that boundary.</figcaption></figure>
+<figure><img src="https://raw.githubusercontent.com/katta698/DataPlatform/main/labs/01-revenue-restatement/docs/blog/diagrams/01-pipeline.svg" alt="Lab pipeline: a raw volume feeding bronze, silver and gold Delta tables inside Unity Catalog, with the nightly change feed merging into silver" loading="lazy"><figcaption>The implemented pipeline. The volume and all four tables are Unity Catalog objects; only the warehouse sits outside that boundary.</figcaption></figure>
 <ol>
 <li><strong>Upload.</strong> 96 MB of gzipped CSV — 5,000,000 orders, 200,000 customers, and fourteen nightly change batches — into a Unity Catalog volume.</li>
 <li><strong>Load as Delta.</strong> <code>read_files</code> with a declared schema, not an inferred one, into bronze tables.</li>
@@ -165,7 +186,7 @@ CLUSTER BY (order_ts)
 TBLPROPERTIES (delta.enableDeletionVectors = false) AS
 SELECT * FROM workspace.lab.bronze_orders;
 </code></pre>
-<figure><img src="/blog/assets/data-01/docs/blog/screenshots/01-catalog-lab-schema.png" alt="Unity Catalog showing the lab schema with its tables and the raw volume" loading="lazy"><figcaption>The lab schema after loading: the schema every object lives in (</em><em>1</em><em>), the bronze tables (</em><em>2</em><em>), and the volume the CSV was uploaded to (</em><em>3</em><em>). Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.</figcaption></figure>
+<figure><img src="https://raw.githubusercontent.com/katta698/DataPlatform/main/labs/01-revenue-restatement/docs/blog/screenshots/01-catalog-lab-schema.png" alt="Unity Catalog showing the lab schema with its tables and the raw volume" loading="lazy"><figcaption>The lab schema after loading: the schema every object lives in (</em><em>1</em><em>), the bronze tables (</em><em>2</em><em>), and the volume the CSV was uploaded to (</em><em>3</em><em>). Owner fields are masked — Databricks puts the signed-in identity in several places a screenshot will catch.</figcaption></figure>
 <p>Every number below was read out of Delta's own metadata rather than transcribed from a screen:</p>
 <pre><code class="language-sql">SELECT * FROM (DESCRIBE HISTORY workspace.lab.silver_orders_uniform)
 WHERE operation = 'MERGE' ORDER BY version;
@@ -174,9 +195,9 @@ WHERE operation = 'MERGE' ORDER BY version;
 
   <div class="section" id="validation">
     <h2>Validation and Evidence</h2>
-<figure><img src="/blog/assets/data-01/docs/blog/screenshots/03-delta-history.png" alt="Delta transaction history showing the CREATE, seven MERGE versions and the table property change" loading="lazy"><figcaption>Seven MERGE versions, one per nightly batch (</em><em>1</em><em>). Every write is numbered, and <code>VERSION AS OF</code> reads any of them back (</em><em>2</em><em>) — which is what makes "what did we report on the day" answerable.</figcaption></figure>
+<figure><img src="https://raw.githubusercontent.com/katta698/DataPlatform/main/labs/01-revenue-restatement/docs/blog/screenshots/03-delta-history.png" alt="Delta transaction history showing the CREATE, seven MERGE versions and the table property change" loading="lazy"><figcaption>Seven MERGE versions, one per nightly batch (</em><em>1</em><em>). Every write is numbered, and <code>VERSION AS OF</code> reads any of them back (</em><em>2</em><em>) — which is what makes "what did we report on the day" answerable.</figcaption></figure>
 <h3>The result</h3>
-<figure><img src="/blog/assets/data-01/docs/blog/diagrams/02-write-modes.svg" alt="Copy-on-write rewrote the whole file; merge-on-read wrote a bitmap and 0.8 MB" loading="lazy"><figcaption>The same statement against two tables differing by one property. Both numbers come from <code>DESCRIBE HISTORY</code>, not from timing the query.</figcaption></figure>
+<figure><img src="https://raw.githubusercontent.com/katta698/DataPlatform/main/labs/01-revenue-restatement/docs/blog/diagrams/02-write-modes.svg" alt="Copy-on-write rewrote the whole file; merge-on-read wrote a bitmap and 0.8 MB" loading="lazy"><figcaption>The same statement against two tables differing by one property. Both numbers come from <code>DESCRIBE HISTORY</code>, not from timing the query.</figcaption></figure>
 <table>
 <thead>
 <tr>
@@ -309,7 +330,7 @@ WHERE operation = 'MERGE' ORDER BY version;
 </tbody>
 </table>
 <p>One of those lets you close the books. The other means any historical number may move tonight. No merge metric distinguishes them.</p>
-<figure><img src="/blog/assets/data-01/docs/blog/screenshots/04-lineage.png" alt="Unity Catalog lineage derived automatically from the SQL" loading="lazy"><figcaption>The nightly change feed (</em><em>1</em><em>) merges into the silver table (</em><em>2</em><em>), which feeds the daily revenue finance reads (</em><em>3</em><em>). Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.</figcaption></figure>
+<figure><img src="https://raw.githubusercontent.com/katta698/DataPlatform/main/labs/01-revenue-restatement/docs/blog/screenshots/04-lineage.png" alt="Unity Catalog lineage derived automatically from the SQL" loading="lazy"><figcaption>The nightly change feed (</em><em>1</em><em>) merges into the silver table (</em><em>2</em><em>), which feeds the daily revenue finance reads (</em><em>3</em><em>). Nobody declared any of it — Unity Catalog derived the graph from the statements themselves.</figcaption></figure>
   </div>
 
   <div class="section" id="security-cost">
@@ -337,7 +358,7 @@ WHERE operation = 'MERGE' ORDER BY version;
   <div class="section" id="cleanup">
     <h2>Cleanup and Key Takeaways</h2>
 <p>Free Edition's compute stops itself, and there is no bill to protect. The check worth running is that nothing is still consuming — and it must fail when it cannot reach the platform, because a check that measured nothing is not a pass.</p>
-<figure><img src="/blog/assets/data-01/docs/blog/screenshots/02-bronze-orders-table.png" alt="The bronze orders table: Delta, managed, 52 MiB across 2 files" loading="lazy"><figcaption>5,000,000 rows in two files. File count is why copy-on-write is so punishing </em><em>at this size</em><em> — on a table of thousands of files the direction holds but the magnitude does not transfer.</figcaption></figure>
+<figure><img src="https://raw.githubusercontent.com/katta698/DataPlatform/main/labs/01-revenue-restatement/docs/blog/screenshots/02-bronze-orders-table.png" alt="The bronze orders table: Delta, managed, 52 MiB across 2 files" loading="lazy"><figcaption>5,000,000 rows in two files. File count is why copy-on-write is so punishing </em><em>at this size</em><em> — on a table of thousands of files the direction holds but the magnitude does not transfer.</figcaption></figure>
 <p>Takeaways:</p>
 <ol>
 <li><strong><code>numTargetRowsCopied</code> is the number to watch.</strong> Duration tells you a merge was slow. This tells you why.</li>

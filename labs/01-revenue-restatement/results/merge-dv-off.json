@@ -9,8 +9,8 @@
     {
       "version": "1",
       "timestamp": "2026-12-17T19:26:49.329Z",
-      "userId": "72763386185981",
-      "userName": "katta.jayant@gmail.com",
+      "userId": "<redacted>",
+      "userName": "<redacted>",
       "operation": "MERGE",
       "operationParameters": "{\"predicate\":\"[\\\"(order_id#31007L = order_id#31019L)\\\"]\",\"clusterBy\":\"[\\\"order_ts\\\"]\",\"matchedPredicates\":\"[{\\\"actionType\\\":\\\"update\\\"}]\",\"statsOnLoad\":\"true\",\"notMatchedBySourcePredicates\":\"[]\",\"notMatchedPredicates\":\"[{\\\"actionType\\\":\\\"insert\\\"}]\",\"clusteringOnWriteStatus\":null}",
       "job": null,
