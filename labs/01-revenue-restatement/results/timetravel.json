@@ -1,0 +1,24 @@
+{
+  "captured": "2026-12-18T21:20:00Z",
+  "platform": "databricks",
+  "kind": "sql-result",
+  "sql_file": "labs/01-revenue-restatement/sql/70_timetravel.sql",
+  "sql": "-- N2: the pre-restatement number must still be readable, or \"what did we\n-- report on the day\" has no answer.\nSELECT 'version 1 (before any MERGE)' AS reading,\n       COUNT(*) AS orders, ROUND(SUM(amount), 2) AS revenue\nFROM workspace.lab.silver_orders_uniform VERSION AS OF 1\nWHERE status <> 'CANCELLED'\nUNION ALL\nSELECT 'current', COUNT(*), ROUND(SUM(amount), 2)\nFROM workspace.lab.silver_orders_uniform\nWHERE status <> 'CANCELLED'",
+  "columns": [
+    "reading",
+    "orders",
+    "revenue"
+  ],
+  "rows": [
+    {
+      "reading": "version 1 (before any MERGE)",
+      "orders": "4600147",
+      "revenue": "9.22025121561E9"
+    },
+    {
+      "reading": "current",
+      "orders": "4704934",
+      "revenue": "9.42968446137E9"
+    }
+  ]
+}

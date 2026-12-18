@@ -155,8 +155,8 @@
     {
       "id": "delta-deletion-vectors-default",
       "platform": "databricks",
-      "claim": "Deletion vectors are enabled by default for new Delta tables on current Databricks Runtime versions.",
-      "source": "Measured 2026-12-17: SHOW TBLPROPERTIES on a table created by CTAS reported delta.enableDeletionVectors = true without being set. Evidence: labs/01-revenue-restatement/results/merge-dv-on.json",
+      "claim": "Deletion vectors are enabled by default for new Delta tables on current Databricks Runtime versions. Confirmed by measurement 2026-12-17: SHOW TBLPROPERTIES on a CTAS table reported delta.enableDeletionVectors = true without it being set.",
+      "source": "https://docs.databricks.com/aws/en/delta/deletion-vectors",
       "fetched": "2026-12-17",
       "ttl_days": 90,
       "status": "verified",
@@ -180,8 +180,8 @@
     {
       "id": "delta-describe-history-metrics",
       "platform": "databricks",
-      "claim": "DESCRIBE HISTORY returns operationMetrics including numFiles, numRemovedFiles and numTargetRowsUpdated for a MERGE.",
-      "source": "Measured 2026-12-17: DESCRIBE HISTORY returned numTargetRowsUpdated, numTargetRowsCopied, numTargetFilesRemoved, numTargetBytesAdded and numTargetDeletionVectorsAdded. Evidence: labs/01-revenue-restatement/results/merge-dv-on.json",
+      "claim": "DESCRIBE HISTORY returns operationMetrics including numTargetRowsUpdated, numTargetRowsCopied, numTargetFilesRemoved and numTargetBytesAdded. Observed 2026-12-17 on Free Edition.",
+      "source": "https://docs.databricks.com/aws/en/delta/history",
       "fetched": "2026-12-17",
       "ttl_days": 180,
       "status": "verified",

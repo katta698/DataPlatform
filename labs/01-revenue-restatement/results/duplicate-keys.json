@@ -1,0 +1,30 @@
+{
+  "captured": "2026-12-18T21:20:03Z",
+  "platform": "databricks",
+  "kind": "sql-result",
+  "sql_file": "labs/01-revenue-restatement/sql/15_duplicate_keys.sql",
+  "sql": "SELECT spread, batch_day, COUNT(*) AS change_rows,\n       COUNT(DISTINCT order_id) AS distinct_orders,\n       COUNT(*) - COUNT(DISTINCT order_id) AS duplicate_rows\nFROM workspace.lab.bronze_changes\nWHERE batch_day = 1 GROUP BY spread, batch_day ORDER BY spread",
+  "columns": [
+    "spread",
+    "batch_day",
+    "change_rows",
+    "distinct_orders",
+    "duplicate_rows"
+  ],
+  "rows": [
+    {
+      "spread": "recent",
+      "batch_day": "1",
+      "change_rows": "50000",
+      "distinct_orders": "47228",
+      "duplicate_rows": "2772"
+    },
+    {
+      "spread": "uniform",
+      "batch_day": "1",
+      "change_rows": "50000",
+      "distinct_orders": "49862",
+      "duplicate_rows": "138"
+    }
+  ]
+}
