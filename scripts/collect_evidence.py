@@ -43,7 +43,8 @@ ORDER BY start_time DESC
 
 
 IDENTITY_KEYS = ("userId", "userName", "user_name", "user_id", "email",
-                 "jobOwnerId", "workspaceId", "clusterId")
+                 "jobOwnerId", "workspaceId", "clusterId",
+                 "queryHistoryStatementId")
 
 
 def redactions():
@@ -65,7 +66,7 @@ def scrub(obj, needles):
     if isinstance(obj, dict):
         out = {}
         for k, v in obj.items():
-            out[k] = "<redacted>" if k in IDENTITY_KEYS and v else scrub(v, needles)
+            out[k] = "redacted" if k in IDENTITY_KEYS and v else scrub(v, needles)
         return out
     if isinstance(obj, list):
         return [scrub(v, needles) for v in obj]
@@ -77,7 +78,7 @@ def scrub(obj, needles):
                      r'[^"]*(")', r'<redacted>', obj)
         for n in needles:
             if n and n in obj:
-                obj = obj.replace(n, "<redacted>")
+                obj = obj.replace(n, "redacted")
         return obj
     return obj
 
