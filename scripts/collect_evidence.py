@@ -22,6 +22,7 @@ import argparse
 import glob
 import json
 import os
+import re
 import sys
 import time
 import urllib.error
@@ -41,7 +42,8 @@ ORDER BY start_time DESC
 """
 
 
-IDENTITY_KEYS = ("userId", "userName", "user_name", "user_id", "email")
+IDENTITY_KEYS = ("userId", "userName", "user_name", "user_id", "email",
+                 "jobOwnerId", "workspaceId", "clusterId")
 
 
 def redactions():
@@ -68,6 +70,11 @@ def scrub(obj, needles):
     if isinstance(obj, list):
         return [scrub(v, needles) for v in obj]
     if isinstance(obj, str):
+        # Delta history nests a JSON blob in the `job` column, so an identity
+        # can sit inside a string rather than under a key of its own. That is
+        # how jobOwnerId survived the first pass and reached a public file.
+        obj = re.sub(r'("(?:jobOwnerId|workspaceId|userId|userName)"\s*:\s*")'
+                     r'[^"]*(")', r'<redacted>', obj)
         for n in needles:
             if n and n in obj:
                 obj = obj.replace(n, "<redacted>")
