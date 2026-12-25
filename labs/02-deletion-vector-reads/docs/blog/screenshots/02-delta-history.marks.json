@@ -1,0 +1,33 @@
+{
+  "legend": [
+    "the MERGE that created the deletion vector",
+    "OPTIMIZE ran and removed nothing",
+    "REORG APPLY (PURGE) materialised it away"
+  ],
+  "marks": [
+    {
+      "n": 1,
+      "at": [
+        1290,
+        811
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 2,
+      "at": [
+        1300,
+        773
+      ],
+      "arrow": "right"
+    },
+    {
+      "n": 3,
+      "at": [
+        1286,
+        621
+      ],
+      "arrow": "right"
+    }
+  ]
+}

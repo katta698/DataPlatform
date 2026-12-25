@@ -234,6 +234,54 @@
       "used_in": [
         "labs/01-revenue-restatement/BLOG.md"
       ]
+    },
+    {
+      "id": "dbx-optimize-may-remove-nothing",
+      "platform": "databricks",
+      "claim": "OPTIMIZE can complete successfully on a Delta table and remove no files and no deletion vectors, reporting empty operationMetrics.",
+      "source": "Measured 2026-12-25: version 2 of workspace.lab.dvread_orders, OPTIMIZE with empty operationMetrics while a deletion vector remained live. Evidence: labs/02-deletion-vector-reads/results/",
+      "fetched": "2026-12-25",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "labs/02-deletion-vector-reads/BLOG.md"
+      ]
+    },
+    {
+      "id": "dbx-reorg-purge-materialises-dvs",
+      "platform": "databricks",
+      "claim": "REORG TABLE ... APPLY (PURGE) materialises deletion vectors away where OPTIMIZE did not.",
+      "source": "Measured 2026-12-25: live deletion vectors went from 1 to 0 after REORG on workspace.lab.dvread_orders.",
+      "fetched": "2026-12-25",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "labs/02-deletion-vector-reads/BLOG.md"
+      ]
+    },
+    {
+      "id": "dbx-dv-read-penalty",
+      "platform": "databricks",
+      "claim": "A full-scan read of a 5,000,000-row table carrying one live deletion vector read 20,062,665 bytes against 19,150,620 after purge -- 4.8% more -- at 269 ms against 258 ms, mean of three.",
+      "source": "Measured 2026-12-25: system.query.history, run tag f1d6df68. Evidence: labs/02-deletion-vector-reads/results/read-metrics.json",
+      "fetched": "2026-12-25",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "labs/02-deletion-vector-reads/BLOG.md"
+      ]
+    },
+    {
+      "id": "dbx-query-history-read-metrics",
+      "platform": "databricks",
+      "claim": "system.query.history exposes read_bytes, read_files, read_rows and execution_duration_ms per statement.",
+      "source": "Measured 2026-12-25: columns queried directly from system.information_schema.columns and used throughout lab 02.",
+      "fetched": "2026-12-25",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "labs/02-deletion-vector-reads/BLOG.md"
+      ]
     }
   ]
 }

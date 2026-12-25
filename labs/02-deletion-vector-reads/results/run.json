@@ -1,0 +1,20 @@
+{
+  "run": "f1d6df68",
+  "table": "workspace.lab.dvread_orders",
+  "reps": 3,
+  "read_sql": "-- %s\nSELECT COUNT(*) AS orders, ROUND(SUM(amount), 2) AS revenue FROM workspace.lab.dvread_orders WHERE status <> 'CANCELLED' AND order_id > -%d",
+  "states": {
+    "s1": {
+      "when": "2026-12-25T05:56:27Z",
+      "live_deletion_vectors": "0"
+    },
+    "s2": {
+      "when": "2026-12-25T05:56:35Z",
+      "live_deletion_vectors": "1"
+    },
+    "s3": {
+      "when": "2026-12-25T05:56:44Z",
+      "live_deletion_vectors": "0"
+    }
+  }
+}

@@ -1,0 +1,10 @@
+# Captures deliberately not used, listed so the completeness check can tell
+# "decided against" from "forgotten".
+
+# The Query History list does not carry a bytes-read column, and its Duration
+# is wall-clock including queue time -- 3-4s against the 250-270ms execution
+# times this lab measures. A reader comparing the figure with the table would
+# find them contradicting each other. The evidence lives in
+# results/read-metrics.json, pulled from system.query.history, and the
+# comparison is drawn in diagrams/01-read-cost.svg instead.
+01-query-history.png

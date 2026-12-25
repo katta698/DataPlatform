@@ -1,0 +1,129 @@
+{
+  "captured": "2026-12-25T06:06:45Z",
+  "platform": "databricks",
+  "kind": "sql-result",
+  "sql_file": "labs/02-deletion-vector-reads/sql/10_read_metrics.sql",
+  "sql": "-- What each measured read actually did. rep 0 is the discarded warm-up.\nSELECT regexp_extract(statement_text, 'dvread-[0-9a-f]+-(s[0-9])-r[0-9]', 1) AS state,\n       regexp_extract(statement_text, 'dvread-[0-9a-f]+-s[0-9]-r([0-9])', 1) AS rep,\n       read_files, read_bytes, read_rows, execution_duration_ms AS exec_ms\nFROM system.query.history\nWHERE statement_text LIKE '%dvread-f1d6df68%'\n  AND statement_text LIKE '%SELECT COUNT%'\nORDER BY state, rep",
+  "columns": [
+    "state",
+    "rep",
+    "read_files",
+    "read_bytes",
+    "read_rows",
+    "exec_ms"
+  ],
+  "rows": [
+    {
+      "state": "",
+      "rep": "",
+      "read_files": "3",
+      "read_bytes": "184366",
+      "read_rows": "0",
+      "exec_ms": "275"
+    },
+    {
+      "state": "",
+      "rep": "",
+      "read_files": "3",
+      "read_bytes": "184366",
+      "read_rows": "0",
+      "exec_ms": "286"
+    },
+    {
+      "state": "s1",
+      "rep": "0",
+      "read_files": "1",
+      "read_bytes": "19447572",
+      "read_rows": "4600147",
+      "exec_ms": "614"
+    },
+    {
+      "state": "s1",
+      "rep": "1",
+      "read_files": "1",
+      "read_bytes": "19448342",
+      "read_rows": "4600147",
+      "exec_ms": "244"
+    },
+    {
+      "state": "s1",
+      "rep": "2",
+      "read_files": "1",
+      "read_bytes": "19448342",
+      "read_rows": "4600147",
+      "exec_ms": "248"
+    },
+    {
+      "state": "s1",
+      "rep": "3",
+      "read_files": "1",
+      "read_bytes": "19448342",
+      "read_rows": "4600147",
+      "exec_ms": "232"
+    },
+    {
+      "state": "s2",
+      "rep": "0",
+      "read_files": "2",
+      "read_bytes": "20059130",
+      "read_rows": "4615120",
+      "exec_ms": "359"
+    },
+    {
+      "state": "s2",
+      "rep": "1",
+      "read_files": "2",
+      "read_bytes": "20062665",
+      "read_rows": "4615120",
+      "exec_ms": "284"
+    },
+    {
+      "state": "s2",
+      "rep": "2",
+      "read_files": "2",
+      "read_bytes": "20062665",
+      "read_rows": "4615120",
+      "exec_ms": "257"
+    },
+    {
+      "state": "s2",
+      "rep": "3",
+      "read_files": "2",
+      "read_bytes": "20062665",
+      "read_rows": "4615120",
+      "exec_ms": "266"
+    },
+    {
+      "state": "s3",
+      "rep": "0",
+      "read_files": "2",
+      "read_bytes": "19149862",
+      "read_rows": "4615120",
+      "exec_ms": "531"
+    },
+    {
+      "state": "s3",
+      "rep": "1",
+      "read_files": "2",
+      "read_bytes": "19150620",
+      "read_rows": "4615120",
+      "exec_ms": "262"
+    },
+    {
+      "state": "s3",
+      "rep": "2",
+      "read_files": "2",
+      "read_bytes": "19150620",
+      "read_rows": "4615120",
+      "exec_ms": "260"
+    },
+    {
+      "state": "s3",
+      "rep": "3",
+      "read_files": "2",
+      "read_bytes": "19150620",
+      "read_rows": "4615120",
+      "exec_ms": "253"
+    }
+  ]
+}

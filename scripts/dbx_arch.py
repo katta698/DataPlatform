@@ -196,14 +196,63 @@ def write_modes_diagram():
     return "".join(s)
 
 
+def read_cost_diagram():
+    """What a reader pays while deletion vectors are live.
+
+    Only the two post-MERGE states are compared. The pre-correction read is a
+    footnote, not a column: the MERGE added rows, so it is not the same query
+    over the same data and putting it alongside would invite a wrong subtraction.
+    """
+    W, H = 1080, 440
+    GREEN = "#1B7F5A"
+    s = ['<svg xmlns="http://www.w3.org/2000/svg" width="%d" height="%d" '
+         'viewBox="0 0 %d %d" role="img" aria-label="Read cost with and '
+         'without live deletion vectors">' % (W, H, W, H),
+         defs(), '<rect width="%d" height="%d" fill="%s"/>' % (W, H, OATL)]
+    s.append(text(W // 2, 36, "The same read, 4,615,120 rows, three times each",
+                  16, NAVY, "700", "middle"))
+    s.append(text(W // 2, 58, "identical data -- only the deletion vectors differ",
+                  11, GRAYTXT, "400", "middle"))
+
+    panels = (("Deletion vectors live", "straight after the MERGE",
+               "20,062,665", "269 ms", LAVA),
+              ("After REORG APPLY (PURGE)", "dead rows materialised away",
+               "19,150,620", "258 ms", GREEN))
+    for i, (title, sub, byts, ms, colour) in enumerate(panels):
+        x = 40 + i * 420
+        s.append(box(x, 86, 390, 210, fill=WHITE, stroke=LINES, rx=12))
+        s.append(text(x + 20, 116, title, 14, NAVY, "700"))
+        s.append(text(x + 20, 136, sub, 11, GRAYTXT))
+        s.append(text(x + 20, 184, "bytes read", 11, GRAYTXT))
+        s.append(text(x + 370, 186, byts, 18, colour, "700", "end"))
+        s.append(text(x + 20, 228, "execution, mean of 3", 11, GRAYTXT))
+        s.append(text(x + 370, 230, ms, 18, colour, "700", "end"))
+        s.append(text(x + 20, 268, "2 files", 11, GRAYTXT))
+
+    s.append(box(380, 320, 320, 62, fill=OATM, stroke=LINES, rx=8))
+    s.append(text(540, 346, "the reader pays 912,045 bytes", 13, NAVY, "700", "middle"))
+    s.append(text(540, 366, "4.8% more read, 4.1% more time", 12, GRAYTXT,
+                  "400", "middle"))
+
+    s.append(text(40, H - 18,
+                  "Before any correction the same query read 19,448,342 bytes "
+                  "over 4,600,147 rows from 1 file. Not a comparison: the MERGE "
+                  "added rows.", 10, GRAYTXT))
+    s.append("</svg>")
+    return "".join(s)
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--lab", required=True)
     args = ap.parse_args()
     out = REPO / "labs" / args.lab / "docs" / "blog" / "diagrams"
     out.mkdir(parents=True, exist_ok=True)
-    for name, svg in (("01-pipeline", pipeline_diagram()),
-                      ("02-write-modes", write_modes_diagram())):
+    built = {"01-revenue-restatement": (("01-pipeline", pipeline_diagram),
+                                       ("02-write-modes", write_modes_diagram)),
+             "02-deletion-vector-reads": (("01-read-cost", read_cost_diagram),)}
+    for name, fn in built.get(args.lab, ()):
+        svg = fn()
         p = out / (name + ".svg")
         p.write_text(svg, encoding="utf-8")
         print("wrote %s  (%d bytes)" % (p.relative_to(REPO), len(svg)))
