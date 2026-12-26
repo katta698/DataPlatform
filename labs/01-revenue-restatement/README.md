@@ -102,4 +102,13 @@ reached no platform, because a check that measured nothing is not a pass.
 would on a table of thousands of files — the direction holds, the magnitude
 does not transfer. No cost is measured: Free Edition has no billing, and
 `system.billing.usage` exists but returns 0 rows. Read-side deletion-vector
-cost is not measured; Databricks compacted them away before it could be.
+cost is not measured; Databricks compacted them away before it could be — lab
+02 measures it on a fresh table.
+
+The 70x result is bytes written. The same captures show 7.8% less wall-clock
+and no measured money, so it is not a latency or cost multiplier. The tables
+are liquid-clustered, not partitioned; on a partitioned table `MERGE` may
+rewrite touched files rather than write a deletion vector. And N2's time-travel
+read proves the version was readable hours after the merge, not that it
+survives `delta.logRetentionDuration` (default 30 days) or a `VACUUM` past
+`delta.deletedFileRetentionDuration` (default 7 days).

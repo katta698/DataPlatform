@@ -44,7 +44,8 @@ ORDER BY start_time DESC
 
 IDENTITY_KEYS = ("userId", "userName", "user_name", "user_id", "email",
                  "jobOwnerId", "workspaceId", "clusterId",
-                 "queryHistoryStatementId")
+                 "queryHistoryStatementId", "cache_origin_statement_id",
+                 "statement_id")
 
 
 def redactions():

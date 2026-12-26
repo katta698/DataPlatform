@@ -126,9 +126,13 @@ WHERE operation = 'MERGE' ORDER BY version;
 | N1 — Duplicate keys in the change feed | refused, table untouched | `DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE`; silver still 5,000,000 rows | Pass |
 | N2 — Original figure still readable | matches the baseline exactly | `VERSION AS OF 1` returned $9,220,251,215.61, equal to the baseline table | Pass |
 
-T3 and T4 are the lab. Identical statement, identical 34,862 rows changed. With deletion vectors off, the engine copied **4,965,138 untouched rows** to a new file and deleted the old one — 70× the bytes, to do the same work.
+T3 and T4 are the lab. Identical statement, identical 34,862 rows changed. With deletion vectors off, the engine copied **4,965,138 untouched rows** to a new file and deleted the old one — **70.2× the bytes written** (57,022,383 against 811,998), to do the same work.
+
+That multiplier is bytes, and only bytes. It is worth being precise about what it is not, because the same capture answers that too. The copy-on-write merge reported `executionTimeMs` 3,204 against 2,953 — **7.8% slower, not 70× slower**. Its `rewriteTimeMs` was 2,329 against 1,372, a 41% difference. Writing 70 times fewer bytes bought single-digit percentages of wall-clock on a 52 MB table, because at this size the work is dominated by scanning, planning and commit overhead rather than by the write itself. And neither figure is money: Free Edition has no billing, and serverless warehouses bill for compute time, not for bytes written. The bytes matter where they compound — storage churn, background compaction, and the read-side cost that lab 02 measures.
 
 N1 matters as much. Delta refused the merge rather than silently picking a winner, and the target table was still at exactly 5,000,000 rows afterwards — no partial application.
+
+N2 needs a caveat the test itself cannot show. `VERSION AS OF 1` answered here because the lab ran within hours of the merge. Time travel is not indefinite: it depends on two retention properties — `delta.logRetentionDuration` (default 30 days), which governs how long the log keeps the version, and `delta.deletedFileRetentionDuration` (default 7 days), which governs how long `VACUUM` leaves the underlying files alone. Once `VACUUM` has removed the files a version references, that version is no longer readable, and on Databricks Runtime 18.0 and above a time-travel query older than `deletedFileRetentionDuration` is blocked outright. “What did we report on the day” has an answer for as long as those windows allow and no longer — which is a retention policy decision, not a property of Delta.
 
 ### Reading your own merges
 
@@ -142,7 +146,7 @@ N1 matters as much. Delta refused the merge rather than silently picking a winne
 
 ### What the write metrics cannot see
 
-Both tables received 350,000 corrections. Both cost the same to write.
+Both tables received 350,000 corrections. Both wrote the same bytes.
 
 | Corrections spread over | Closed days moved | Net change | Largest single day |
 |---|---|---|---|
@@ -190,17 +194,19 @@ Free Edition's compute stops itself, and there is no bill to protect. The check 
 Takeaways:
 
 1. **`numTargetRowsCopied` is the number to watch.** Duration tells you a merge was slow. This tells you why.
-2. **Deletion vectors are a one-line property with a 70× effect.** They are on by default for new tables on current runtimes — verify rather than assume, especially for tables created by older code.
-3. **Merge-on-read defers cost, it does not remove it.** Something compacts it later. On Databricks that something runs on its own.
-4. **Where corrections land decides whether you can close the books.** Identical volume, identical write cost, 99.9% versus 4.2% of history destabilised.
-5. **A zero exit code is not a result.** The first merge run reported success because the exit code I read belonged to the command after it; all fourteen statements had in fact failed. Read what the job did, not what the shell returned.
+2. **Deletion vectors are a one-line property with a 70× effect on bytes written.** Whether they are on by default for a new table depends on the region and the workspace configuration, and they are *not* on by default for materialized views or streaming tables in the Hive metastore — so verify with `SHOW TBLPROPERTIES` rather than assume. There are version floors too: reading needs Databricks Runtime 12.2 LTS or above, and a `MERGE` writes deletion vectors from 12.2 LTS with Photon or 14.3 LTS without it. This lab ran on 19.17.x with Photon, as its `engineInfo` records.
+3. **Merge-on-read defers cost, it does not remove it.** Something compacts it later. On Databricks that something runs on its own. And compaction is not deletion: `OPTIMIZE` and `REORG` rewrite files, leaving the originals in place for time travel. Only `VACUUM`, past the retention window, reclaims the storage.
+4. **Where corrections land decides whether you can close the books.** Identical volume, identical bytes written, 99.9% versus 4.2% of history destabilised.
+5. **Enabling deletion vectors upgrades the table protocol.** Clients without deletion-vector support can no longer read the table afterwards. From Databricks Runtime 16.4 LTS the feature can be dropped again to restore compatibility; before that it is one-way. Worth knowing before turning it on for a table something outside Databricks reads.
+6. **A zero exit code is not a result.** The first merge run reported success because the exit code I read belonged to the command after it; all fourteen statements had in fact failed. Read what the job did, not what the shell returned.
 
 **Lab code, SQL and evidence:** every figure here is reproducible from the SQL in the repository, and the collected metrics are committed as JSON alongside the statements that produced them.
 
 ### References
 
 - [Delta Lake: deletion vectors](https://docs.databricks.com/aws/en/delta/deletion-vectors)
-- [Delta Lake table history and `operationMetrics`](https://docs.databricks.com/aws/en/delta/history)
+- [Delta Lake table history and `operationMetrics`](https://docs.databricks.com/aws/en/delta/history) — and the retention properties time travel depends on
+- [VACUUM](https://docs.databricks.com/aws/en/sql/language-manual/delta-vacuum)
 - [Predictive optimization](https://docs.databricks.com/aws/en/optimizations/predictive-optimization)
 - [Statement Execution API](https://docs.databricks.com/api/workspace/statementexecution)
 - [Databricks Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition)

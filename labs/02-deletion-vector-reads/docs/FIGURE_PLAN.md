@@ -12,6 +12,10 @@ the post's caption names every badge number.
 | 01 | `02-delta-history.png` | Validation | MERGE, the OPTIMIZE that did nothing, the REORG that purged, and `OPTIMIZE Auto` running unprompted | Console | 3 badges |
 | D1 | `diagrams/01-read-cost.svg` | Validation | Bytes and time for the same read with deletion vectors live and after purge | Built | labelled |
 
+D1 was relabelled during the post-publication audit: the execution times are
+marked as warm, IO-cached and preliminary, and the summary box leads with bytes
+rather than treating the two figures as equally solid.
+
 ## Notes
 
 - **Three figures were planned; two shipped.** Below the 4-7 the standard

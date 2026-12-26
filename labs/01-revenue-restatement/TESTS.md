@@ -107,6 +107,24 @@ the direction of the result would not, but the magnitude is not transferable.
 queryable but returns 0 rows, so nothing here measures money. Any cost figure
 for a paid workspace would be an estimate and is not claimed.
 
+**Bytes are not time and not money.** The 70.2x figure is `numTargetBytesAdded`
+only. The same two captures give `executionTimeMs` 3,204 (copy-on-write) against
+2,953 (deletion vectors) — 7.8% — and `rewriteTimeMs` 2,329 against 1,372 —
+41%. Nothing here licenses restating the byte ratio as a latency or a cost
+ratio.
+
+**Time travel is bounded.** N2 read `VERSION AS OF 1` within hours of the
+merge. It says the version was readable then, not that it stays readable:
+`delta.logRetentionDuration` (default 30 days) and
+`delta.deletedFileRetentionDuration` (default 7 days) govern that, and
+Databricks Runtime 18.0 and above blocks time travel older than the latter. The
+lab did not test expiry or run `VACUUM`.
+
+**Partitioning.** The silver tables are liquid-clustered on `order_ts`, not
+partitioned. Databricks documents that on a partitioned table with deletion
+vectors enabled, `MERGE` may rewrite the files it touches instead of writing a
+deletion vector — in which case T3 would not reproduce.
+
 **Read-side cost.** This lab measured what the merge wrote. It did not measure
 what deletion vectors cost a reader before compaction, which is the other half
 of the merge-on-read trade. Databricks ran `OPTIMIZE` unprompted partway
