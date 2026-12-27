@@ -1,22 +1,29 @@
-  - claim: "Databricks Free Edition is a serverless-only, quota-limited environment; signup took no payment method and the workspace included Unity Catalog and personal access tokens."
-    source: https://docs.databricks.com/aws/en/getting-started/free-edition
-  - claim: "Deletion vectors are enabled by default for new Delta tables on current Databricks Runtime versions. Confirmed by measurement 2026-12-17: SHOW TBLPROPERTIES on a CTAS table reported delta.enableDeletionVectors = true without it being set."
+  - claim: "Deletion vectors record which row positions in a data file are no longer part of the table."
     source: https://docs.databricks.com/aws/en/delta/deletion-vectors
-  - claim: "DESCRIBE HISTORY returns operationMetrics including numTargetRowsUpdated, numTargetRowsCopied, numTargetFilesRemoved and numTargetBytesAdded. Observed 2026-12-17 on Free Edition."
+  - claim: "Reading a table with deletion vectors requires Databricks Runtime 12.2 LTS or above; MERGE writes deletion vectors from 12.2 LTS with Photon, or 14.3 LTS without it."
+    source: https://docs.databricks.com/aws/en/delta/deletion-vectors
+  - claim: "Enabling deletion vectors upgrades the table protocol, after which clients without deletion vector support cannot read the table; the feature can be dropped again from Databricks Runtime 16.4 LTS."
+    source: https://docs.databricks.com/aws/en/delta/deletion-vectors
+  - claim: "On a partitioned table with deletion vectors enabled, MERGE can rewrite the files it touches instead of writing deletion vectors."
+    source: https://docs.databricks.com/aws/en/sql/language-manual/delta-merge-into
+  - claim: "REORG TABLE ... APPLY (PURGE) rewrites files containing soft-deleted data, but the soft-deleted data may still exist in the old files; VACUUM is what physically deletes them."
+    source: https://docs.databricks.com/aws/en/sql/language-manual/delta-reorg-table
+  - claim: "Delta time travel is bounded by delta.logRetentionDuration (default 30 days) and delta.deletedFileRetentionDuration (default 7 days), and Databricks Runtime 18.0 and above blocks time travel older than deletedFileRetentionDuration."
     source: https://docs.databricks.com/aws/en/delta/history
-  - claim: "Databricks runs OPTIMIZE of its own accord after MERGE activity, materialising deletion vectors away."
-    source: "Measured 2026-12-17: DESCRIBE HISTORY showed an OPTIMIZE version with numRemovedFiles=7, numDeletionVectorsRemoved=6, numAddedFiles=1, scheduled by nobody. Evidence: labs/01-revenue-restatement/results/optimize-after.json"
-  - claim: "The Statement Execution API runs each statement in its own session, so a TEMP VIEW does not survive to the next statement."
-    source: "Measured 2026-12-17: a TEMP VIEW created in one statement raised TABLE_OR_VIEW_NOT_FOUND in the next."
-  - claim: "A MERGE updating 34,862 rows of a 5,000,000-row Delta table copied 0 untouched rows with deletion vectors enabled, and 4,965,138 with them disabled"
-    source: "Measured 2026-12-17 on Databricks Free Edition: DESCRIBE HISTORY operationMetrics.numTargetRowsCopied, captured in results/merge-dv-on.json and results/merge-dv-off.json"
-  - claim: "The same MERGE wrote 811,998 bytes with deletion vectors on and 57,022,383 bytes with them off"
-    source: "Measured 2026-12-17: numTargetBytesAdded, same two capture files"
-  - claim: "Corrections spread over 24 months moved 730 of 731 closed days of daily revenue; the same volume confined to 30 days moved 31"
-    source: "Measured 2026-12-17: results/restatement.json"
-  - claim: "Databricks ran OPTIMIZE unprompted after the merges, removing 7 files and 6 deletion vectors"
-    source: "Measured 2026-12-17: results/optimize-after.json"
-  - claim: "Delta refuses a MERGE whose source holds more than one row per key, leaving the target unchanged"
-    source: "Observed 2026-12-17: DELTA_MULTIPLE_SOURCE_ROW_MATCHING_TARGET_ROW_IN_MERGE; target still 5,000,000 rows afterwards"
-  - claim: "Reading the table at VERSION AS OF 1 returned $9,220,251,215.61, equal to the pre-restatement baseline table"
-    source: "Measured 2026-12-17: sql/70_timetravel.sql"
+  - claim: "DESCRIBE HISTORY reports operationMetrics per table version."
+    source: https://docs.databricks.com/aws/en/delta/history
+  - claim: "A full-scan read of the table with one live deletion vector reported read_bytes 20062665 over 4615120 scanned rows from 2 files."
+    observation: "Observed 2026-12-24: system.query.history, run tag f1d6df68. Identical in all three measured repetitions, not an average."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json
+  - claim: "The same read after REORG APPLY (PURGE) reported read_bytes 19150620 over the same 4615120 scanned rows from 2 files, a difference of 912045 bytes or 4.76% of the purged figure."
+    observation: "Observed 2026-12-24: system.query.history, same run, same query. Identical in all three measured repetitions."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json
+  - claim: "execution_duration_ms was 284, 257 and 266 with deletion vectors live, and 262, 260 and 253 after purge: means of 269.0 and 258.3 ms over three executions per state, with overlapping ranges."
+    observation: "Observed 2026-12-24: execution_duration_ms from system.query.history. Three executions per state; reported as a preliminary observation, not an established performance difference."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json
+  - claim: "No measured read was served from the result cache (from_result_cache false for all twelve), but read_io_cache_percent was 100 on all nine measured reads, so the execution times compare warm local-cache reads rather than reads from cloud storage."
+    observation: "Observed 2026-12-25 from system.query.history for the same run tag f1d6df68; read_partitions is 0, the table being unpartitioned."
+    source: labs/02-deletion-vector-reads/results/cache-audit.json
+  - claim: "The same MERGE wrote 811998 bytes with deletion vectors on and 57022383 with them off -- 70.2x -- while executionTimeMs was 2953 against 3204, a 7.8% difference."
+    observation: "Measured 2026-12-17: numTargetBytesAdded and executionTimeMs from the same two DESCRIBE HISTORY captures. The byte ratio is not a latency or cost ratio."
+    source: labs/01-revenue-restatement/results/merge-dv-on.json

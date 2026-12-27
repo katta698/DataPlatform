@@ -225,14 +225,17 @@ def read_cost_diagram():
         s.append(text(x + 20, 136, sub, 11, GRAYTXT))
         s.append(text(x + 20, 184, "bytes read", 11, GRAYTXT))
         s.append(text(x + 370, 186, byts, 18, colour, "700", "end"))
-        s.append(text(x + 20, 228, "execution, mean of 3", 11, GRAYTXT))
+        s.append(text(x + 20, 228, "execution, mean of 3 (warm, IO-cached)", 11, GRAYTXT))
         s.append(text(x + 370, 230, ms, 18, colour, "700", "end"))
         s.append(text(x + 20, 268, "2 files", 11, GRAYTXT))
 
-    s.append(box(380, 320, 320, 62, fill=OATM, stroke=LINES, rx=8))
-    s.append(text(540, 346, "the reader pays 912,045 bytes", 13, NAVY, "700", "middle"))
-    s.append(text(540, 366, "4.8% more read, 4.1% more time", 12, GRAYTXT,
+    s.append(box(340, 316, 400, 70, fill=OATM, stroke=LINES, rx=8))
+    s.append(text(540, 340, "the reader reads 912,045 more bytes", 13, NAVY,
+                  "700", "middle"))
+    s.append(text(540, 358, "4.8% more than the purged table read", 12, GRAYTXT,
                   "400", "middle"))
+    s.append(text(540, 376, "+4.1% time -- 3 warm cached reads, preliminary", 11,
+                  GRAYTXT, "400", "middle"))
 
     s.append(text(40, H - 18,
                   "Before any correction the same query read 19,448,342 bytes "

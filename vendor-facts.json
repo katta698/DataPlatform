@@ -145,19 +145,22 @@
     {
       "id": "delta-vacuum-retention-default",
       "platform": "databricks",
-      "claim": "VACUUM default retention is 168 hours (7 days).",
-      "source": "https://docs.databricks.com/aws/en/delta/vacuum",
-      "fetched": null,
+      "claim": "The default retention threshold for data files after running VACUUM is 7 days, controlled by delta.deletedFileRetentionDuration. VACUUM is what physically deletes files from cloud storage; the ability to query table versions older than the retention period is lost after running it. delta.logRetentionDuration defaults to 30 days. In DBR 18.0 and above, time travel queries requesting a version older than deletedFileRetentionDuration are blocked.",
+      "source": "https://docs.databricks.com/aws/en/delta/vacuum - read 2026-12-25: \"The default retention threshold for data files after running VACUUM is 7 days\"; \"The ability to query table versions older than the retention period is lost after running VACUUM\". Retention defaults and the DBR 18.0 block also at https://docs.databricks.com/aws/en/delta/history",
+      "fetched": "2026-12-25",
       "ttl_days": 180,
-      "status": "unverified",
-      "used_in": []
+      "status": "verified",
+      "used_in": [
+        "labs/01-revenue-restatement/BLOG.md",
+        "labs/02-deletion-vector-reads/BLOG.md"
+      ]
     },
     {
       "id": "delta-deletion-vectors-default",
       "platform": "databricks",
-      "claim": "Deletion vectors are enabled by default for new Delta tables on current Databricks Runtime versions. Confirmed by measurement 2026-12-17: SHOW TBLPROPERTIES on a CTAS table reported delta.enableDeletionVectors = true without it being set.",
+      "claim": "Whether deletion vectors are enabled by default for a new Delta table depends on the region and workspace configuration; they are not enabled by default for materialized views or streaming tables in the Hive metastore. Reading requires DBR 12.2 LTS or above; MERGE writes deletion vectors from 12.2 LTS with Photon or 14.3 LTS without. Enabling upgrades the table protocol, after which clients lacking deletion vector support cannot read the table; droppable from DBR 16.4 LTS. Measured 2026-12-17: SHOW TBLPROPERTIES on a CTAS table in this workspace reported delta.enableDeletionVectors = true without it being set, which is this workspace, not a general default.",
       "source": "https://docs.databricks.com/aws/en/delta/deletion-vectors",
-      "fetched": "2026-12-17",
+      "fetched": "2026-12-25",
       "ttl_days": 90,
       "status": "verified",
       "used_in": [
@@ -250,8 +253,8 @@
     {
       "id": "dbx-reorg-purge-materialises-dvs",
       "platform": "databricks",
-      "claim": "REORG TABLE ... APPLY (PURGE) materialises deletion vectors away where OPTIMIZE did not.",
-      "source": "Measured 2026-12-25: live deletion vectors went from 1 to 0 after REORG on workspace.lab.dvread_orders.",
+      "claim": "REORG TABLE ... APPLY (PURGE) materialises deletion vectors away where OPTIMIZE did not. It rewrites the affected files; it does not delete the old ones -- the soft-deleted data may still exist in them until VACUUM runs. REORG is idempotent.",
+      "source": "Measured 2026-12-25: live deletion vectors went from 1 to 0 after REORG on workspace.lab.dvread_orders. Materialisation-versus-deletion from https://docs.databricks.com/aws/en/sql/language-manual/delta-reorg-table - read 2026-12-25: \"After running APPLY (PURGE), the soft-deleted data may still exist in the old files\"; \"you can run VACUUM to physically delete the old files\".",
       "fetched": "2026-12-25",
       "ttl_days": 180,
       "status": "verified",
@@ -274,12 +277,38 @@
     {
       "id": "dbx-query-history-read-metrics",
       "platform": "databricks",
-      "claim": "system.query.history exposes read_bytes, read_files, read_rows and execution_duration_ms per statement.",
-      "source": "Measured 2026-12-25: columns queried directly from system.information_schema.columns and used throughout lab 02.",
+      "claim": "system.query.history exposes read_bytes, read_files, read_rows and execution_duration_ms per statement, and also from_result_cache, cache_origin_statement_id, read_io_cache_percent and read_partitions. from_result_cache false does not mean the read came from cloud storage: read_io_cache_percent reports how much came off the warehouse's local disk cache instead.",
+      "source": "Measured 2026-12-25 and 2026-12-25: columns queried directly from system.information_schema.columns and from the lab 02 run tag f1d6df68, where from_result_cache was false for all twelve reads while read_io_cache_percent was 100 on all nine measured ones. Evidence: labs/02-deletion-vector-reads/results/cache-audit.json",
       "fetched": "2026-12-25",
       "ttl_days": 180,
       "status": "verified",
       "used_in": [
+        "labs/02-deletion-vector-reads/BLOG.md"
+      ]
+    },
+    {
+      "id": "dbx-merge-partitioned-rewrites-files",
+      "platform": "databricks",
+      "claim": "On a partitioned table with deletion vectors enabled, MERGE can rewrite the data files it touches instead of writing deletion vectors. DELETE, UPDATE, MERGE on an unpartitioned table, and MERGE with WHEN NOT MATCHED BY SOURCE write deletion vectors instead of rewriting touched files.",
+      "source": "https://docs.databricks.com/aws/en/sql/language-manual/delta-merge-into - read 2026-12-25: \"On a partitioned table with deletion vectors enabled, MERGE can rewrite touched files instead of writing deletion vectors.\" Also https://docs.databricks.com/aws/en/delta/deletion-vectors",
+      "fetched": "2026-12-25",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "labs/01-revenue-restatement/BLOG.md",
+        "labs/02-deletion-vector-reads/BLOG.md"
+      ]
+    },
+    {
+      "id": "dbx-dv-bytes-not-latency-not-cost",
+      "platform": "databricks",
+      "claim": "The 70.2x deletion-vector advantage measured in lab 01 is bytes written only. The same two DESCRIBE HISTORY captures give executionTimeMs 2953 against 3204 -- a 7.8% difference -- and rewriteTimeMs 1372 against 2329. Serverless SQL warehouses bill for compute time, not bytes, so the byte ratio is not a cost ratio.",
+      "source": "Measured 2026-12-17: numTargetBytesAdded, executionTimeMs and rewriteTimeMs from labs/01-revenue-restatement/results/merge-dv-on.json and merge-dv-off.json",
+      "fetched": "2026-12-25",
+      "ttl_days": 180,
+      "status": "verified",
+      "used_in": [
+        "labs/01-revenue-restatement/BLOG.md",
         "labs/02-deletion-vector-reads/BLOG.md"
       ]
     }

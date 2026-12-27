@@ -87,7 +87,8 @@ RAW_BASE = ("https://raw.githubusercontent.com/katta698/DataPlatform/"
 
 def build(lab, slug, title_override=None, draft=True, measured_cost="$0.00",
           difficulty="Intermediate", time_est="About 2 hours including teardown",
-          guide_url="", image_base=None, date="DATE_PLACEHOLDER"):
+          guide_url="", image_base=None, date="DATE_PLACEHOLDER",
+          headline=""):
     src = REPO / "labs" / lab / "BLOG.md"
     title, subtitle, parts = split_sections(src.read_text(encoding="utf-8"))
     title = title_override or title
@@ -143,7 +144,7 @@ def build(lab, slug, title_override=None, draft=True, measured_cost="$0.00",
         '  <div class="post-meta">',
         '    <span>%s</span>' % date,
         '    <span>Databricks Free Edition &middot; Delta Lake &middot; Unity Catalog</span>',
-        '    <span>0 vs 4,965,138 rows copied</span>',
+        '    <span>%s</span>' % headline,
         "  </div>",
         "</div>", "",
         '  <div class="toc">',
@@ -228,13 +229,15 @@ def main():
     ap.add_argument("--image-base", default=None,
                     help="prefix for figure URLs; default is the lab repo raw URL")
     ap.add_argument("--date", default="DATE_PLACEHOLDER")
+    ap.add_argument("--headline", default="",
+                    help="the one number the post is about")
     ap.add_argument("--preview", action="store_true",
                     help="also write _preview.html")
     ap.add_argument("--publish", action="store_true", help="drop draft: true")
     args = ap.parse_args()
     build(args.lab, args.slug, draft=not args.publish,
           guide_url=args.guide_url, image_base=args.image_base,
-          date=args.date)
+          date=args.date, headline=args.headline)
     if args.preview:
         write_preview(args.lab, args.slug)
 

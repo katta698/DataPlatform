@@ -1,0 +1,139 @@
+{
+  "captured": "2026-12-26T04:48:25Z",
+  "platform": "databricks",
+  "kind": "sql-result",
+  "sql_file": "labs/02-deletion-vector-reads/sql/20_cache_audit.sql",
+  "sql": "-- Audit: was any measured read served from the result cache, and how much came\n-- from the local IO cache rather than cloud storage? Neither was captured in\n-- 10_read_metrics.sql, and read_io_cache_percent turned out to qualify the\n-- latency comparison. The empty-state filter drops unrelated history rows.\nSELECT regexp_extract(statement_text, 'dvread-[0-9a-f]+-(s[0-9])-r[0-9]', 1) AS state,\n       regexp_extract(statement_text, 'dvread-[0-9a-f]+-s[0-9]-r([0-9])', 1) AS rep,\n       from_result_cache, cache_origin_statement_id, read_io_cache_percent,\n       read_bytes, read_partitions, execution_duration_ms AS exec_ms\nFROM system.query.history\nWHERE statement_text LIKE '%dvread-f1d6df68%'\n  AND statement_text LIKE '%SELECT COUNT%'\n  AND regexp_extract(statement_text, 'dvread-[0-9a-f]+-(s[0-9])-r[0-9]', 1) <> ''\nORDER BY state, rep",
+  "columns": [
+    "state",
+    "rep",
+    "from_result_cache",
+    "cache_origin_statement_id",
+    "read_io_cache_percent",
+    "read_bytes",
+    "read_partitions",
+    "exec_ms"
+  ],
+  "rows": [
+    {
+      "state": "s1",
+      "rep": "0",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "0",
+      "read_bytes": "19447572",
+      "read_partitions": "0",
+      "exec_ms": "614"
+    },
+    {
+      "state": "s1",
+      "rep": "1",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "19448342",
+      "read_partitions": "0",
+      "exec_ms": "244"
+    },
+    {
+      "state": "s1",
+      "rep": "2",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "19448342",
+      "read_partitions": "0",
+      "exec_ms": "248"
+    },
+    {
+      "state": "s1",
+      "rep": "3",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "19448342",
+      "read_partitions": "0",
+      "exec_ms": "232"
+    },
+    {
+      "state": "s2",
+      "rep": "0",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "97",
+      "read_bytes": "20059130",
+      "read_partitions": "0",
+      "exec_ms": "359"
+    },
+    {
+      "state": "s2",
+      "rep": "1",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "20062665",
+      "read_partitions": "0",
+      "exec_ms": "284"
+    },
+    {
+      "state": "s2",
+      "rep": "2",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "20062665",
+      "read_partitions": "0",
+      "exec_ms": "257"
+    },
+    {
+      "state": "s2",
+      "rep": "3",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "20062665",
+      "read_partitions": "0",
+      "exec_ms": "266"
+    },
+    {
+      "state": "s3",
+      "rep": "0",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "2",
+      "read_bytes": "19149862",
+      "read_partitions": "0",
+      "exec_ms": "531"
+    },
+    {
+      "state": "s3",
+      "rep": "1",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "19150620",
+      "read_partitions": "0",
+      "exec_ms": "262"
+    },
+    {
+      "state": "s3",
+      "rep": "2",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "19150620",
+      "read_partitions": "0",
+      "exec_ms": "260"
+    },
+    {
+      "state": "s3",
+      "rep": "3",
+      "from_result_cache": "false",
+      "cache_origin_statement_id": "redacted",
+      "read_io_cache_percent": "100",
+      "read_bytes": "19150620",
+      "read_partitions": "0",
+      "exec_ms": "253"
+    }
+  ]
+}
