@@ -286,3 +286,9 @@ Takeaways:
 - [Delta Lake table history](https://docs.databricks.com/aws/en/delta/history) — and the retention properties time travel depends on
 - [VACUUM](https://docs.databricks.com/aws/en/sql/language-manual/delta-vacuum)
 - [MERGE INTO](https://docs.databricks.com/aws/en/sql/language-manual/delta-merge-into) — including when a partitioned table rewrites files instead
+
+Evidence, at the commits these numbers were read from:
+
+- [`results/read-metrics.json`](https://github.com/katta698/DataPlatform/blob/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json) — the twelve measured reads
+- [`results/cache-audit.json`](https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/02-deletion-vector-reads/results/cache-audit.json) — the cache columns the audit added
+- [`results/merge-dv-on.json`](https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-on.json) — lab 01's write metrics
