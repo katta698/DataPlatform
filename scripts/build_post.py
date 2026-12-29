@@ -66,7 +66,12 @@ def split_sections(md):
 
 
 def render(md_text):
-    return markdown.markdown(md_text, extensions=["tables", "fenced_code"])
+    html = markdown.markdown(md_text, extensions=["tables", "fenced_code"])
+    # table-scroll, not jk-scroll: sync_blog.py strips inline style attributes
+    # from sync-built pages, so a wrapper carrying its own overflow-x does not
+    # survive and the last column clips on a phone. Only this class does.
+    html = html.replace("<table>", '<div class="table-scroll"><table>')
+    return html.replace("</table>", "</table></div>")
 
 
 def figure_wrap(body_html):
@@ -128,7 +133,12 @@ def build(lab, slug, title_override=None, draft=True, measured_cost="$0.00",
     ]
     if draft:
         fm.append("draft: true")
-    claims = REPO / "scripts" / "_claims.yml"
+    # Claims belong to a lab, not to the repository. A single shared file meant
+    # rebuilding lab 01 stamped it with whichever lab's claims happened to be in
+    # scripts/_claims.yml -- lab 02's, by the time anyone noticed.
+    claims = REPO / "labs" / lab / "_claims.yml"
+    if not claims.exists():
+        claims = REPO / "scripts" / "_claims.yml"
     claim_block = (claims.read_text(encoding="utf-8").rstrip()
                    if claims.exists() else
                    "  # none recorded -- a post asserting vendor facts needs these")
