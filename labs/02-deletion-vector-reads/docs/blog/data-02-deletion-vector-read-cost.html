@@ -25,18 +25,25 @@ verified_claims:
   - claim: "A full-scan read of the table with one live deletion vector reported read_bytes 20062665 over 4615120 scanned rows from 2 files."
     observation: "Observed 2026-12-24: system.query.history, run tag f1d6df68. Identical in all three measured repetitions, not an average."
     source: https://raw.githubusercontent.com/katta698/DataPlatform/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json
-  - claim: "The same read after REORG APPLY (PURGE) reported read_bytes 19150620 over the same 4615120 scanned rows from 2 files, a difference of 912045 bytes or 4.76% of the purged figure."
+  - claim: "The same read after REORG APPLY (PURGE) reported read_bytes 19150620 over the same 4615120 scanned rows from 2 files."
     observation: "Observed 2026-12-24: system.query.history, same run, same query. Identical in all three measured repetitions."
+    derive: 20062665 - 19150620
+    expect: 912045
     source: https://raw.githubusercontent.com/katta698/DataPlatform/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json
-  - claim: "execution_duration_ms was 284, 257 and 266 with deletion vectors live, and 262, 260 and 253 after purge: means of 269.0 and 258.3 ms over three executions per state, with overlapping ranges."
+  - claim: "execution_duration_ms was 284, 257 and 266 with deletion vectors live, and 262, 260 and 253 after purge, three executions per state, with overlapping ranges."
     observation: "Observed 2026-12-24: execution_duration_ms from system.query.history. Three executions per state; reported as a preliminary observation, not an established performance difference."
     source: https://raw.githubusercontent.com/katta698/DataPlatform/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json
   - claim: "No measured read was served from the result cache (from_result_cache false for all twelve), but read_io_cache_percent was 100 on all nine measured reads, so the execution times compare warm local-cache reads rather than reads from cloud storage."
     observation: "Observed 2026-12-25: system.query.history for the same run tag f1d6df68; read_partitions is 0, the table being unpartitioned."
     source: https://raw.githubusercontent.com/katta698/DataPlatform/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/02-deletion-vector-reads/results/cache-audit.json
-  - claim: "The same MERGE wrote 811998 bytes with deletion vectors on and 57022383 with them off -- 70.2x -- while executionTimeMs was 2953 against 3204, a 7.8% difference."
-    observation: "Measured 2026-12-17: numTargetBytesAdded and executionTimeMs from the same two DESCRIBE HISTORY captures. The byte ratio is not a latency or cost ratio."
+  - claim: "With deletion vectors enabled the MERGE reported numTargetBytesAdded 811998 and executionTimeMs 2953."
+    observation: "Measured 2026-12-17: DESCRIBE HISTORY operationMetrics for lab 01's deletion-vector table."
     source: https://raw.githubusercontent.com/katta698/DataPlatform/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-on.json
+  - claim: "With deletion vectors disabled the same MERGE reported numTargetBytesAdded 57022383 and executionTimeMs 3204."
+    observation: "Measured 2026-12-17: DESCRIBE HISTORY operationMetrics for the copy-on-write table. The byte ratio is not a latency or cost ratio."
+    derive: 57022383 / 811998
+    expect: 70.2
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-off.json
   - claim: "system.billing.usage records usage_quantity as the number of units consumed with usage_unit naming the unit (typically DBU), and usage_type values include COMPUTE_TIME, STORAGE_SPACE, NETWORK_BYTE, NETWORK_HOUR, API_OPERATION, TOKEN, GPU_TIME and ANSWER, so consumption is recorded differently by workload rather than under one universal model."
     source: https://docs.databricks.com/aws/en/admin/system-tables/billing
 ---
@@ -483,6 +490,7 @@ bill to protect, so the check that matters is that nothing is still running.</p>
 <li><a href="https://github.com/katta698/DataPlatform/blob/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json"><code>results/read-metrics.json</code></a> — the twelve measured reads</li>
 <li><a href="https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/02-deletion-vector-reads/results/cache-audit.json"><code>results/cache-audit.json</code></a> — the cache columns the audit added</li>
 <li><a href="https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-on.json"><code>results/merge-dv-on.json</code></a> — lab 01's write metrics</li>
+<li><a href="https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-off.json"><code>results/merge-dv-off.json</code></a> — the same merge with deletion vectors off</li>
 </ul>
   </div>
 

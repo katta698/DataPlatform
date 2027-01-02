@@ -296,3 +296,4 @@ Evidence, at the commits these numbers were read from:
 - [`results/read-metrics.json`](https://github.com/katta698/DataPlatform/blob/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json) — the twelve measured reads
 - [`results/cache-audit.json`](https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/02-deletion-vector-reads/results/cache-audit.json) — the cache columns the audit added
 - [`results/merge-dv-on.json`](https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-on.json) — lab 01's write metrics
+- [`results/merge-dv-off.json`](https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-off.json) — the same merge with deletion vectors off
