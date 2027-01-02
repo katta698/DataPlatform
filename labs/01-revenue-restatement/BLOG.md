@@ -128,7 +128,7 @@ WHERE operation = 'MERGE' ORDER BY version;
 
 T3 and T4 are the lab. Identical statement, identical 34,862 rows changed. With deletion vectors off, the engine copied **4,965,138 untouched rows** to a new file and deleted the old one — **70.2× the bytes written** (57,022,383 against 811,998), to do the same work.
 
-That multiplier is bytes, and only bytes. It is worth being precise about what it is not, because the same capture answers that too. The copy-on-write merge reported `executionTimeMs` 3,204 against 2,953 — **7.8% slower, not 70× slower**. Its `rewriteTimeMs` was 2,329 against 1,372, a 41% difference. Writing 70 times fewer bytes bought single-digit percentages of wall-clock on a 52 MB table, because at this size the work is dominated by scanning, planning and commit overhead rather than by the write itself. And neither figure is money: Free Edition has no billing, and serverless warehouses bill for compute time, not for bytes written. The bytes matter where they compound — storage churn, background compaction, and the read-side cost that lab 02 measures.
+That multiplier is bytes, and only bytes. It is worth being precise about what it is not, because the same capture answers that too. The copy-on-write merge reported `executionTimeMs` 3,204 against 2,953 — **7.8% slower, not 70× slower**. Its `rewriteTimeMs` was 2,329 against 1,372, a 41% difference. Writing 70 times fewer bytes bought single-digit percentages of wall-clock on a 52 MB table, because at this size the work is dominated by scanning, planning and commit overhead rather than by the write itself. And neither figure is money: Free Edition has no billing, so nothing here was measured in currency. What a byte costs on a paid workspace depends on a billing model this lab did not verify, so it asserts none. The bytes matter where they compound — storage churn, background compaction, and the read-side cost that lab 02 measures.
 
 N1 matters as much. Delta refused the merge rather than silently picking a winner, and the target table was still at exactly 5,000,000 rows afterwards — no partial application.
 
@@ -212,3 +212,12 @@ Takeaways:
 - [Databricks Free Edition](https://docs.databricks.com/aws/en/getting-started/free-edition)
 - [Predictive I/O for updates](https://www.databricks.com/blog/announcing-ga-predictive-io-updates-faster-dml-queries) — Databricks' own account of copy-on-write versus merge-on-read
 - Icons: official Databricks SVGs via the [community architecture icon pack](https://oieduardorabelo.github.io/databricks-architecture-icons/); provenance in `_assets/dbx-icons/SOURCE.json`
+
+Evidence, at the commit these numbers were read from:
+
+- [`results/merge-dv-on.json`](https://github.com/katta698/DataPlatform/blob/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/merge-dv-on.json) — the merge with deletion vectors enabled
+- [`results/merge-dv-off.json`](https://github.com/katta698/DataPlatform/blob/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/merge-dv-off.json) — the same merge with them disabled
+- [`results/restatement.json`](https://github.com/katta698/DataPlatform/blob/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/restatement.json) — closed days moved, by spread
+- [`results/optimize-after.json`](https://github.com/katta698/DataPlatform/blob/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/optimize-after.json) — the OPTIMIZE Databricks ran unprompted
+- [`results/duplicate-keys.json`](https://github.com/katta698/DataPlatform/blob/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/duplicate-keys.json) — duplicate order ids per nightly batch
+- [`results/timetravel.json`](https://github.com/katta698/DataPlatform/blob/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/timetravel.json) — the pre-restatement reading at version 1

@@ -204,9 +204,12 @@ batch. It is not a constant, it does not generalise to other tables, and a
 table taking corrections nightly without compaction would accumulate a
 different and larger penalty that this lab did not measure.
 
-Bytes are also not dollars. Serverless warehouses bill for compute time, not
-for bytes scanned, so a 4.8% rise in bytes read does not imply a 4.8% rise in
-anything billed. And the latency figure that would be the nearer proxy is the
+Bytes are also not dollars, and this lab cannot give you the exchange rate.
+Free Edition has no billing, and the documentation does not state a single
+billing basis to quote: `system.billing.usage` records a `usage_type` that may
+be `COMPUTE_TIME`, `STORAGE_SPACE`, `NETWORK_BYTE` or others depending on the
+workload. So a 4.8% rise in bytes read implies nothing about a bill, in either
+direction, and this post claims nothing about one. And the latency figure that would be the nearer proxy is the
 one weakened by the IO cache. The honest summary: the mechanism is real and
 cheap at this size; the magnitude is one observation, not a rate card.
 
@@ -285,4 +288,12 @@ Takeaways:
 - [Query history system table](https://docs.databricks.com/aws/en/admin/system-tables/query-history)
 - [Delta Lake table history](https://docs.databricks.com/aws/en/delta/history) — and the retention properties time travel depends on
 - [VACUUM](https://docs.databricks.com/aws/en/sql/language-manual/delta-vacuum)
+- [Billing system table](https://docs.databricks.com/aws/en/admin/system-tables/billing) — what `usage_type` actually records
 - [MERGE INTO](https://docs.databricks.com/aws/en/sql/language-manual/delta-merge-into) — including when a partitioned table rewrites files instead
+
+Evidence, at the commits these numbers were read from:
+
+- [`results/read-metrics.json`](https://github.com/katta698/DataPlatform/blob/480282bfe2623574b6e489cd16bd997f64c02ddb/labs/02-deletion-vector-reads/results/read-metrics.json) — the twelve measured reads
+- [`results/cache-audit.json`](https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/02-deletion-vector-reads/results/cache-audit.json) — the cache columns the audit added
+- [`results/merge-dv-on.json`](https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-on.json) — lab 01's write metrics
+- [`results/merge-dv-off.json`](https://github.com/katta698/DataPlatform/blob/b74d15a8b3295978c317e2d635b9567bcd2a7da8/labs/01-revenue-restatement/results/merge-dv-off.json) — the same merge with deletion vectors off

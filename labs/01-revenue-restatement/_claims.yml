@@ -1,0 +1,24 @@
+  - claim: "Databricks Free Edition is a serverless-only, quota-limited environment."
+    source: https://docs.databricks.com/aws/en/getting-started/free-edition
+  - claim: "Whether deletion vectors are enabled by default for a new Delta table depends on the region and the workspace configuration, and they are not enabled by default for materialized views or streaming tables in the Hive metastore. Measured 2026-12-17: SHOW TBLPROPERTIES on a CTAS table in this workspace reported delta.enableDeletionVectors = true without it being set, which is this workspace, not a general default."
+    source: https://docs.databricks.com/aws/en/delta/deletion-vectors
+  - claim: "DESCRIBE HISTORY returns operationMetrics including numTargetRowsUpdated, numTargetRowsCopied, numTargetFilesRemoved and numTargetBytesAdded."
+    source: https://docs.databricks.com/aws/en/delta/history
+  - claim: "With deletion vectors enabled a MERGE reported numTargetRowsUpdated 34862 and numTargetRowsCopied 0."
+    observation: "Observed 2026-12-17: DESCRIBE HISTORY on silver_orders_uniform."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/merge-dv-on.json
+  - claim: "With deletion vectors disabled the same MERGE reported numTargetRowsUpdated 34862 and numTargetRowsCopied 4965138, writing 57022383 bytes."
+    observation: "Observed 2026-12-17: DESCRIBE HISTORY on silver_orders_nodv."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/merge-dv-off.json
+  - claim: "The uniform spread restated 730 of 731 closed days; the recent spread restated 31."
+    observation: "Observed 2026-12-17: daily revenue compared against its pre-restatement baseline."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/restatement.json
+  - claim: "Databricks ran OPTIMIZE unprompted, reporting numRemovedFiles 7 and numDeletionVectorsRemoved 6."
+    observation: "Observed 2026-12-17: a Predictive Optimization job no schedule of mine created."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/optimize-after.json
+  - claim: "One nightly change batch carried 138 duplicate order ids under the uniform spread and 2772 under the recent spread."
+    observation: "Observed 2026-12-17: COUNT(*) minus COUNT(DISTINCT order_id) per batch."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/duplicate-keys.json
+  - claim: "Reading the table at version 1 returned orders 4600147, the pre-restatement baseline."
+    observation: "Observed 2026-12-17: time-travel read against the current table."
+    source: https://raw.githubusercontent.com/katta698/DataPlatform/a02ecc735be80c0b391ce49ef7264d23543c7720/labs/01-revenue-restatement/results/timetravel.json
